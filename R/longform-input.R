@@ -63,14 +63,14 @@
     records$count <- count
   }
 
-  if (all(c("species_name", "count") %in% names(records))) {
-    bad_species <- !is.na(records$count) & records$count > 0 & is.na(records$species_name)
-    if (any(bad_species)) {
-      warning(
-        "Some positive-count records have no `species_name`; species-level analyses will exclude those records.",
-        call. = FALSE
-      )
-    }
+  positive <- !is.na(records$count) & records$count > 0
+  if (any(positive)) {
+    if (!"species_name" %in% names(records))
+      stop("Missing required column `species_name` for positive-count vegetation records.", call. = FALSE)
+    bad_species <- positive & is.na(records$species_name)
+    if (any(bad_species))
+      stop(sprintf("Missing species_name in %d positive-count record(s). Affected plots: %s. Supply a species name or consistent species code for every vegetation record.",
+                   sum(bad_species), paste(unique(records$plot_id[bad_species]), collapse = ", ")), call. = FALSE)
   }
 
   if ("sample_plot_size_m2" %in% names(records)) {
