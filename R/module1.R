@@ -318,7 +318,8 @@ forest_structure <- function(data, by = NULL, plant_category = NULL, dbh_breaks 
   if (!is.null(category_col)) d$.plant_category <- ifelse(is.na(d$plant_category), "Unclassified", d$plant_category)
   keys <- c(by, category_col)
 
-  has_dbh <- "dbh_cm" %in% names(d) && any(!is.na(d$dbh_cm))
+  all_empty <- all(!is.na(d$count) & d$count == 0)
+  has_dbh <- "dbh_cm" %in% names(d) && (any(!is.na(d$dbh_cm)) || (all_empty && !is.null(dbh_breaks)))
   has_height <- "height_m" %in% names(d) && any(!is.na(d$height_m))
   if (!has_dbh && !has_height) stop("Forest structure requires `dbh_cm` and/or `height_m`.", call. = FALSE)
   if (!"count" %in% names(d)) d$count <- 1
@@ -356,7 +357,7 @@ forest_structure <- function(data, by = NULL, plant_category = NULL, dbh_breaks 
   dbh_class_analysis <- NULL
   if (has_dbh) {
     q <- d[!is.na(d$dbh_cm) & !is.na(d$count) & d$count > 0, , drop = FALSE]
-    if (nrow(q)) {
+    if (nrow(q) || all_empty) {
       if (is.null(dbh_breaks)) {
         if (!is.numeric(dbh_width) || length(dbh_width) != 1L ||
             !is.finite(dbh_width) || dbh_width <= 0)
@@ -368,15 +369,17 @@ forest_structure <- function(data, by = NULL, plant_category = NULL, dbh_breaks 
         stop("dbh_breaks must be strictly increasing numeric boundaries.", call. = FALSE)
       q$dbh_class <- cut(q$dbh_cm, breaks = dbh_breaks, right = FALSE, include.lowest = TRUE)
       if (anyNA(q$dbh_class)) stop("DBH breaks must cover all measured diameters.", call. = FALSE)
-      dbh_classes <- stats::aggregate(q$count, q[c(keys, "dbh_class")], sum)
-      names(dbh_classes)[ncol(dbh_classes)] <- "stem_count"
-      dbh_classes <- .m1_restore_names(dbh_classes)
+      if (nrow(q)) {
+        dbh_classes <- stats::aggregate(q$count, q[c(keys, "dbh_class")], sum)
+        names(dbh_classes)[ncol(dbh_classes)] <- "stem_count"
+        dbh_classes <- .m1_restore_names(dbh_classes)
+      }
       if ("sample_plot_size_m2" %in% names(d)) {
         ba <- forest_basal_area(data, by = by, plant_category = plant_category)
         support <- ba$plot_data$total
         trees <- ba$tree_data
-        trees <- .m1_add_plot_key(trees)
-        if ("plant_category" %in% names(support))
+        if (nrow(trees)) trees <- .m1_add_plot_key(trees)
+        if (nrow(trees) && "plant_category" %in% names(support))
           trees$plant_category <- ifelse(is.na(trees$plant_category), "Unclassified", trees$plant_category)
         gkeys <- c(by, intersect("plant_category", names(support)))
         if (length(gkeys) && anyNA(support[gkeys]))
@@ -392,8 +395,14 @@ forest_structure <- function(data, by = NULL, plant_category = NULL, dbh_breaks 
             z <- frame; z$species_name <- sp; z
           }))
           k <- c(".plot_key", gkeys, "dbh_class", if (species) "species_name")
-          obs <- stats::aggregate(trees[c("count", "basal_area_m2_record")], trees[k], sum)
-          z <- merge(frame, obs, by = k, all.x = TRUE, sort = FALSE)
+          if (nrow(trees)) {
+            obs <- stats::aggregate(trees[c("count", "basal_area_m2_record")], trees[k], sum)
+            z <- merge(frame, obs, by = k, all.x = TRUE, sort = FALSE)
+          } else {
+            z <- frame
+            z$count <- 0
+            z$basal_area_m2_record <- 0
+          }
           z$count[is.na(z$count)] <- 0
           z$basal_area_m2_record[is.na(z$basal_area_m2_record)] <- 0
           z$density_ha <- z$count * 10000 / z$sample_plot_size_m2
@@ -414,7 +423,7 @@ forest_structure <- function(data, by = NULL, plant_category = NULL, dbh_breaks 
           sm <- sm[do.call(order, sm[c(gkeys, "dbh_class", if (species) "species_name")]), , drop = FALSE]
           list(summary = sm, plot_data = z)
         }
-        dbh_class_analysis <- list(total = make_table(), by_species = make_table(TRUE))
+        dbh_class_analysis <- list(total = make_table(), by_species = if (nrow(trees)) make_table(TRUE) else NULL)
       }
     }
   }
