@@ -82,6 +82,19 @@ forest_basal_area <- function(data, by = NULL, taxon = "species_name", plant_cat
   category_col <- .m1_add_category(d)
   if (!is.null(category_col)) d$.plant_category <- ifelse(is.na(d$plant_category), "Unclassified", d$plant_category)
 
+  # Check missing DBH within vegetation layers selected for basal area.
+  measured_layer <- rep(TRUE, nrow(d))
+  if (!is.null(category_col) && is.null(plant_category)) {
+    measured_categories <- unique(d[[category_col]][!is.na(d$dbh_cm) & d$count > 0])
+    measured_layer <- d[[category_col]] %in% measured_categories
+  }
+  missing_dbh <- measured_layer & !is.na(d$count) & d$count > 0 & is.na(d$dbh_cm)
+  if (any(missing_dbh)) {
+    stop(sprintf("Missing DBH in %d positive-count record(s). Affected plots: %s. Complete the measurements before calculating basal area.",
+                 sum(missing_dbh), paste(unique(d$.plot_key[missing_dbh]), collapse = ", ")),
+         call. = FALSE)
+  }
+
   usable <- !is.na(d$dbh_cm) & !is.na(d$sample_plot_size_m2) & !is.na(d$count) & d$count > 0
   empty <- !is.na(d$count) & d$count == 0 & !is.na(d$sample_plot_size_m2)
   if (!any(usable)) stop("Basal area cannot be calculated because no usable DBH/count/area records were found.", call. = FALSE)
