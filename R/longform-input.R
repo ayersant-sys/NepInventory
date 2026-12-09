@@ -108,6 +108,15 @@
     plot_key <- records$plot_id
   }
 
+  # Generate identifiers for individual records when no tree ID column is supplied.
+  if (!"tree_id" %in% names(records)) {
+    records$tree_id <- rep(NA_character_, nrow(records))
+    individual <- !is.na(records$count) & records$count == 1
+    for (idx in split(which(individual), plot_key[individual])) {
+      records$tree_id[idx] <- paste0(records$plot_id[idx], "_", sprintf("%03d", seq_along(idx)))
+    }
+  }
+
   if ("tree_id" %in% names(records)) {
     individual <- !is.na(records$tree_id) & !is.na(records$count) & records$count > 0
     tree_keys <- paste(plot_key[individual], records$tree_id[individual], sep = "::")
