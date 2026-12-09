@@ -106,6 +106,13 @@ forest_basal_area <- function(data, by = NULL, taxon = "species_name", plant_cat
   d <- d[usable, , drop = FALSE]
 
   d$basal_area_m2 <- pi * d$dbh_cm^2 / 40000 * d$count
+  tree_cols <- unique(c("boundary_id", "plot_id", "tree_id", by,
+                        "plant_category", "family", "genus", "species_name",
+                        taxon, "count", "sample_plot_size_m2", "dbh_cm", "height_m"))
+  tree_data <- d[intersect(tree_cols, names(d))]
+  tree_data$basal_area_m2_tree <- pi * d$dbh_cm^2 / 40000
+  tree_data$basal_area_m2_record <- d$basal_area_m2
+  rownames(tree_data) <- NULL
   total_keys <- c(".plot_key", by, category_col)
   if (nrow(d)) {
     ba <- stats::aggregate(d$basal_area_m2, d[total_keys], sum, na.rm = TRUE)
@@ -155,6 +162,7 @@ forest_basal_area <- function(data, by = NULL, taxon = "species_name", plant_cat
   ans <- list(
     result = list(total = total_summary, by_taxon = taxon_summary),
     plot_data = list(total = total_plot, by_taxon = taxon_plot),
+    tree_data = tree_data,
     figure_data = taxon_summary,
     interpretation = "Basal area was calculated from DBH and standardized to square metres per hectare using the sampled support area. Relative dominance is each taxon's share of total mean basal area.",
     settings = list(by = by, taxon = taxon, plant_category = plant_category)
