@@ -309,7 +309,7 @@ forest_diversity <- function(data, by = NULL, taxon = "species_name", plant_cate
 #'   approximately 5-cm classes are generated from the observed range.
 #' @return An object of class `forest_structure_result`.
 #' @export
-forest_structure <- function(data, by = NULL, plant_category = NULL, dbh_breaks = NULL) {
+forest_structure <- function(data, by = NULL, plant_category = NULL, dbh_breaks = NULL, dbh_width = 10) {
   x <- .prepare_longform_inventory(data)
   d <- .m1_filter_category(x$records, plant_category)
   by <- .m1_validate_by(d, by)
@@ -353,23 +353,69 @@ forest_structure <- function(data, by = NULL, plant_category = NULL, dbh_breaks 
   result <- .m1_restore_names(result)
 
   dbh_classes <- NULL
+  dbh_class_analysis <- NULL
   if (has_dbh) {
     q <- d[!is.na(d$dbh_cm) & !is.na(d$count) & d$count > 0, , drop = FALSE]
     if (nrow(q)) {
       if (is.null(dbh_breaks)) {
-        lo <- floor(min(q$dbh_cm) / 5) * 5
-        hi <- ceiling(max(q$dbh_cm) / 5) * 5
-        if (hi <= lo) hi <- lo + 5
-        dbh_breaks <- seq(lo, hi + 5, by = 5)
+        if (!is.numeric(dbh_width) || length(dbh_width) != 1L ||
+            !is.finite(dbh_width) || dbh_width <= 0)
+          stop("dbh_width must be a positive finite number.", call. = FALSE)
+        dbh_breaks <- seq(0, (floor(max(q$dbh_cm) / dbh_width) + 1) * dbh_width, by = dbh_width)
       }
-      if (!is.numeric(dbh_breaks) || length(dbh_breaks) < 2L || any(diff(dbh_breaks) <= 0)) {
-        stop("`dbh_breaks` must be a strictly increasing numeric vector.", call. = FALSE)
-      }
-      q$dbh_class <- cut(q$dbh_cm, breaks = dbh_breaks, include.lowest = TRUE, right = FALSE)
-      ckeys <- c(keys, "dbh_class")
-      dbh_classes <- stats::aggregate(q$count, q[ckeys], sum, na.rm = TRUE)
+      if (!is.numeric(dbh_breaks) || length(dbh_breaks) < 2L ||
+          anyNA(dbh_breaks) || any(diff(dbh_breaks) <= 0))
+        stop("dbh_breaks must be strictly increasing numeric boundaries.", call. = FALSE)
+      q$dbh_class <- cut(q$dbh_cm, breaks = dbh_breaks, right = FALSE, include.lowest = TRUE)
+      if (anyNA(q$dbh_class)) stop("DBH breaks must cover all measured diameters.", call. = FALSE)
+      dbh_classes <- stats::aggregate(q$count, q[c(keys, "dbh_class")], sum)
       names(dbh_classes)[ncol(dbh_classes)] <- "stem_count"
       dbh_classes <- .m1_restore_names(dbh_classes)
+      if ("sample_plot_size_m2" %in% names(d)) {
+        ba <- forest_basal_area(data, by = by, plant_category = plant_category)
+        support <- ba$plot_data$total
+        trees <- ba$tree_data
+        trees <- .m1_add_plot_key(trees)
+        if ("plant_category" %in% names(support))
+          trees$plant_category <- ifelse(is.na(trees$plant_category), "Unclassified", trees$plant_category)
+        gkeys <- c(by, intersect("plant_category", names(support)))
+        if (length(gkeys) && anyNA(support[gkeys]))
+          stop("Grouping values must be complete for DBH class analysis.", call. = FALSE)
+        trees$dbh_class <- cut(trees$dbh_cm, dbh_breaks, right = FALSE, include.lowest = TRUE)
+        lev <- levels(trees$dbh_class)
+        make_table <- function(species = FALSE) {
+          base <- support[unique(c(".plot_key", "plot_id", intersect("boundary_id", names(support)), gkeys, "sample_plot_size_m2"))]
+          frame <- do.call(rbind, lapply(lev, function(cl) {
+            z <- base; z$dbh_class <- cl; z
+          }))
+          if (species) frame <- do.call(rbind, lapply(sort(unique(trees$species_name)), function(sp) {
+            z <- frame; z$species_name <- sp; z
+          }))
+          k <- c(".plot_key", gkeys, "dbh_class", if (species) "species_name")
+          obs <- stats::aggregate(trees[c("count", "basal_area_m2_record")], trees[k], sum)
+          z <- merge(frame, obs, by = k, all.x = TRUE, sort = FALSE)
+          z$count[is.na(z$count)] <- 0
+          z$basal_area_m2_record[is.na(z$basal_area_m2_record)] <- 0
+          z$density_ha <- z$count * 10000 / z$sample_plot_size_m2
+          z$basal_area_ha <- z$basal_area_m2_record * 10000 / z$sample_plot_size_m2
+          sk <- setdiff(k, ".plot_key")
+          den <- .m1_summary_numeric(z, "density_ha", sk, "density_ha")
+          bas <- .m1_summary_numeric(z, "basal_area_ha", sk, "basal_area_ha")
+          names(den)[names(den) == "cv_pct"] <- "density_cv_pct"
+          names(bas)[names(bas) == "cv_pct"] <- "basal_area_cv_pct"
+          sm <- merge(den, bas, by = c(sk, "n_plots"), sort = FALSE)
+          relative <- function(v) if (sum(v) > 0) 100 * v / sum(v) else rep(NA_real_, length(v))
+          for (v in c("density", "basal_area")) {
+            vals <- sm[[paste0("mean_", v, "_ha")]]
+            sm[[paste0("relative_", v, "_pct")]] <- if (length(gkeys))
+              ave(vals, interaction(sm[gkeys], drop = TRUE), FUN = relative) else relative(vals)
+          }
+          sm$dbh_class <- factor(sm$dbh_class, levels = lev, ordered = TRUE)
+          sm <- sm[do.call(order, sm[c(gkeys, "dbh_class", if (species) "species_name")]), , drop = FALSE]
+          list(summary = sm, plot_data = z)
+        }
+        dbh_class_analysis <- list(total = make_table(), by_species = make_table(TRUE))
+      }
     }
   }
 
@@ -378,8 +424,9 @@ forest_structure <- function(data, by = NULL, plant_category = NULL, dbh_breaks 
     plot_data = d,
     figure_data = dbh_classes,
     dbh_classes = dbh_classes,
+    dbh_class_analysis = dbh_class_analysis,
     interpretation = "Stand structure summarizes available DBH and height measurements. QMD is the count-weighted quadratic mean diameter; DBH classes use observed stems represented by each record.",
-    settings = list(by = by, plant_category = plant_category, dbh_breaks = dbh_breaks)
+    settings = list(by = by, plant_category = plant_category, dbh_breaks = dbh_breaks, dbh_width = dbh_width)
   )
   class(ans) <- "forest_structure_result"
   ans
