@@ -95,6 +95,28 @@ forest_basal_area <- function(data, by = NULL, taxon = "species_name", plant_cat
          call. = FALSE)
   }
 
+  # Recover support only within the same plot and vegetation category.
+  support_key <- if (is.null(category_col)) d$.plot_key else
+    interaction(d$.plot_key, d[[category_col]], drop = TRUE)
+  relevant <- measured_layer & !is.na(d$count)
+  if (all(!is.na(d$count) & d$count == 0)) relevant <- rep(TRUE, nrow(d))
+  recovered <- 0L
+  for (idx in split(seq_len(nrow(d)), support_key)) {
+    if (!any(relevant[idx])) next
+    areas <- unique(d$sample_plot_size_m2[idx][!is.na(d$sample_plot_size_m2[idx])])
+    if (length(areas) > 1L)
+      stop(sprintf("Inconsistent sample plot areas in plot %s within the same vegetation category.", d$.plot_key[idx[1L]]), call. = FALSE)
+    missing <- idx[relevant[idx] & is.na(d$sample_plot_size_m2[idx])]
+    if (length(missing)) {
+      if (!length(areas))
+        stop(sprintf("Missing sample plot area in plot %s. Supply the area for this vegetation category.", d$.plot_key[idx[1L]]), call. = FALSE)
+      d$sample_plot_size_m2[missing] <- areas[1L]
+      recovered <- recovered + length(missing)
+    }
+  }
+  if (recovered > 0L)
+    warning(sprintf("Recovered missing sample plot area for %d record(s) using consistent areas within the same plot and vegetation category.", recovered), call. = FALSE)
+
   usable <- !is.na(d$dbh_cm) & !is.na(d$sample_plot_size_m2) & !is.na(d$count) & d$count > 0
   empty <- !is.na(d$count) & d$count == 0 & !is.na(d$sample_plot_size_m2)
   if (!any(usable) && !(all(!is.na(d$count) & d$count == 0) && all(empty))) stop("Basal area cannot be calculated because no usable DBH/count/area records were found.", call. = FALSE)
