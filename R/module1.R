@@ -111,6 +111,14 @@ forest_basal_area <- function(data, by = NULL, taxon = "species_name", plant_cat
       stop(sprintf("Inconsistent sample plot areas in plot %s within the same vegetation category.", d$.plot_key[idx[1L]]), call. = FALSE)
   }
 
+  # Fixed sampling area across plots within each selected vegetation category.
+  layer_key <- if (is.null(category_col)) rep("All records", nrow(d)) else d[[category_col]]
+  for (idx in split(which(relevant), layer_key[relevant])) {
+    areas <- unique(d$sample_plot_size_m2[idx])
+    if (length(areas) > 1L)
+      stop(sprintf("Sample plot area must be constant across plots within vegetation category '%s'.", layer_key[idx[1L]]), call. = FALSE)
+  }
+
   usable <- !is.na(d$dbh_cm) & !is.na(d$sample_plot_size_m2) & !is.na(d$count) & d$count > 0
   empty <- !is.na(d$count) & d$count == 0 & !is.na(d$sample_plot_size_m2)
   if (!any(usable) && !(all(!is.na(d$count) & d$count == 0) && all(empty))) stop("Basal area cannot be calculated because no usable DBH/count/area records were found.", call. = FALSE)
