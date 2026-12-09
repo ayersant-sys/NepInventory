@@ -83,15 +83,21 @@ forest_basal_area <- function(data, by = NULL, taxon = "species_name", plant_cat
   if (!is.null(category_col)) d$.plant_category <- ifelse(is.na(d$plant_category), "Unclassified", d$plant_category)
 
   usable <- !is.na(d$dbh_cm) & !is.na(d$sample_plot_size_m2) & !is.na(d$count) & d$count > 0
+  empty <- !is.na(d$count) & d$count == 0 & !is.na(d$sample_plot_size_m2)
   if (!any(usable)) stop("Basal area cannot be calculated because no usable DBH/count/area records were found.", call. = FALSE)
+  # Retain explicitly empty sampled plots in the measured vegetation layers.
+  if (!is.null(category_col)) {
+    empty <- empty & d[[category_col]] %in% d[[category_col]][usable]
+  }
+  plot_base <- .m1_support_table(d[usable | empty, , drop = FALSE], by, category_col)
   d <- d[usable, , drop = FALSE]
 
   d$basal_area_m2 <- pi * d$dbh_cm^2 / 40000 * d$count
-  plot_base <- .m1_support_table(d, by, category_col)
   total_keys <- c(".plot_key", by, category_col)
   ba <- stats::aggregate(d$basal_area_m2, d[total_keys], sum, na.rm = TRUE)
   names(ba)[ncol(ba)] <- "basal_area_m2"
   total_plot <- merge(plot_base, ba, by = total_keys, all.x = TRUE, sort = FALSE)
+  total_plot$basal_area_m2[is.na(total_plot$basal_area_m2)] <- 0
   total_plot$basal_area_ha <- total_plot$basal_area_m2 / total_plot$sample_plot_size_m2 * 10000
   total_summary <- .m1_summary_numeric(total_plot, "basal_area_ha", c(by, category_col), "basal_area_ha")
 
