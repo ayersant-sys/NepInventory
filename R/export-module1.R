@@ -33,7 +33,7 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
       se_density_ha = "Density SE", density_cv_pct = "Density CV (%)",
       mean_basal_area_ha = "Mean BA (m²/ha)", sd_basal_area_ha = "BA SD",
       se_basal_area_ha = "BA SE", basal_area_cv_pct = "BA CV (%)",
-      cv_pct = "CV (%)", relative_density_pct = "RD (%)",
+      cv_pct = "CV (%)", CV_pct = "CV (%)", N = "N", relative_density_pct = "RD (%)",
       relative_dominance_pct = "RDo (%)", relative_basal_area_pct = "Relative BA (%)",
       ivi = "IVI", dbh_class = "DBH Class (cm)",
       richness = "Richness", shannon = "Shannon", simpson = "Simpson", pielou = "Pielou",
@@ -108,6 +108,12 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
   if (length(x$skipped)) methods <- rbind(methods, data.frame(
     Topic = paste("Unavailable:", names(x$skipped)), Method = unname(x$skipped)))
   methods <- rbind(methods, data.frame(Topic = "Abbreviations", Method = "BA: basal area; RD: relative density; RF: relative frequency; RDo: relative dominance; RA: relative abundance; IVI: importance value index; QMD: quadratic mean diameter; SD: standard deviation; SE: standard error; CV: coefficient of variation."))
+  methods <- rbind(methods, data.frame(
+    Topic = c("Stand structure", "Diversity", "Valid plots", "Pooled diversity"),
+    Method = c("Mean DBH and height are count-weighted; QMD = sqrt(sum(count x DBH^2)/sum(count)). Pooled stem estimates differ from unweighted means across valid plots.",
+      "Richness = number of taxa; Shannon = -sum(p x ln(p)); Simpson = 1 - sum(p^2); Pielou = Shannon / ln(richness), defined for richness > 1.",
+      "Empty plots have zero richness, Shannon and Simpson by convention; DBH, height and evenness are undefined. SE uses the number of finite plot observations; CV is undefined at zero mean.",
+      "Pooled diversity uses summed observed counts within each group and category, not the mean of plot indices.")))
   add("01_Description", methods)
   openxlsx::setColWidths(wb, "01_Description", 2, widths = 100)
   openxlsx::addStyle(wb, "01_Description", openxlsx::createStyle(wrapText = TRUE),
@@ -118,6 +124,8 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
     if (!is.data.frame(right) || !nrow(right)) return(left)
     if (!is.null(fields)) right <- right[, intersect(c(keys, fields), names(right)), drop = FALSE]
     if (!is.data.frame(left) || !nrow(left)) return(right)
+    if (!length(keys) && nrow(left) == 1L && nrow(right) == 1L)
+      return(cbind(left, right[, setdiff(names(right), names(left)), drop = FALSE]))
     if (!length(keys) || !all(keys %in% names(left)) || !all(keys %in% names(right)))
       stop("Cannot consolidate tables: incompatible identifiers.", call. = FALSE)
     if (anyDuplicated(left[keys]) || anyDuplicated(right[keys]))
@@ -152,7 +160,15 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
   for (metric in c("richness", "shannon", "simpson", "pielou")) {
     rows[[length(rows) + 1L]] <- forest_rows(v, paste0("mean_", metric),
       tools::toTitleCase(metric), if (metric == "richness") "species/plot" else "index",
-      "Plots", paste0("sd_", metric))
+      "Plots", paste0("sd_", metric), paste0("se_", metric),
+      paste0("cv_", metric), paste0("n_", metric))
+  }
+  for (metric in c("mean_dbh_cm", "qmd_cm", "mean_height_m")) {
+    rows[[length(rows) + 1L]] <- forest_rows(a$stand_structure$plot_statistics,
+      paste0("mean_", metric), switch(metric, mean_dbh_cm = "Mean DBH",
+        qmd_cm = "QMD", mean_height_m = "Mean height"), if (metric == "mean_height_m") "m" else "cm",
+      "Valid plots", paste0("sd_", metric), paste0("se_", metric),
+      paste0("cv_", metric), paste0("n_", metric))
   }
   rows <- Filter(function(z) is.data.frame(z) && nrow(z), rows)
   if (length(rows)) {
@@ -174,6 +190,12 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
   add("03_Species_Composition", species)
   add("04_Species_Density", combine(a$density$result))
   add("05_Species_Basal_Area", combine(a$basal_area$result))
+  pooled <- a$diversity$pooled
+  if (is.data.frame(pooled)) {
+    for (metric in intersect(c("richness", "shannon", "simpson", "pielou"), names(pooled)))
+      names(pooled)[names(pooled) == metric] <- paste0("pooled_", metric)
+    v <- join(v, pooled, keys)
+  }
   add("06_Diversity", v)
   add("07_Diameter_Structure", a$stand_structure$dbh_class_analysis$total$summary)
   add("08_Species_Diameter", a$stand_structure$dbh_class_analysis$by_species$summary)
@@ -183,6 +205,9 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
   plots <- join(plots, a$density$plot_data$total, pk)
   plots <- join(plots, a$basal_area$plot_data$total, pk)
   plots <- join(plots, a$diversity$plot_data, pk)
+  plots <- join(plots, a$stand_structure$plot_summary, pk,
+                c("plot_id", "boundary_id", "n_stems_dbh", "mean_dbh_cm", "qmd_cm",
+                  "n_stems_height", "mean_height_m"))
   add("10_Plot_Level", plots)
   add("11_Tree_Level", a$basal_area$tree_data)
   openxlsx::saveWorkbook(wb, file, overwrite = overwrite)
