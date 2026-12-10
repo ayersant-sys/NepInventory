@@ -9,6 +9,11 @@
   if (length(missing_by)) {
     stop(sprintf("Grouping column(s) not found: %s.", paste(missing_by, collapse = ", ")), call. = FALSE)
   }
+  for (field in by) {
+    v <- data[[field]]
+    if (anyNA(v) || any(!nzchar(trimws(as.character(v)))))
+      stop(sprintf("Grouping column '%s' contains missing or blank values.", field), call. = FALSE)
+  }
   by
 }
 
