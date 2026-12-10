@@ -2,6 +2,12 @@ url: https://ayersant-sys.github.io/NepInventory/
 destination: site
 template:
   bootstrap: 5
+  includes:
+    in_header: |
+      <style>
+      .navbar { background-color: #193e2e !important; }
+      .navbar .nav-link, .navbar .navbar-brand, .navbar .navbar-text { color: #ffffff !important; }
+      </style>
   bslib:
     primary: "#1e6a46"
     bg: "#ffffff"
@@ -10,6 +16,26 @@ template:
     navbar-light-color: "#d7e7dd"
     navbar-light-hover-color: "#ffffff"
     code-bg: "#eef4f0"
+home:
+  sidebar:
+    structure: [status, links, license, citation, authors]
+    components:
+      status:
+        title: Package status
+        text: |
+          [![pkgdown](https://github.com/ayersant-sys/NepInventory/actions/workflows/pkgdown.yaml/badge.svg)](https://github.com/ayersant-sys/NepInventory/actions/workflows/pkgdown.yaml)
+      links:
+        title: Links
+        text: |
+          [Browse source code](https://github.com/ayersant-sys/NepInventory)
+
+          [Report a bug](https://github.com/ayersant-sys/NepInventory/issues)
+      authors:
+        title: Developers
+        text: |
+          Santosh Ayer (maintainer)
+
+          Kishor Prasad Bhatta
 navbar:
   structure:
     left: [intro, reference, methods, help, news]
