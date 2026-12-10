@@ -17,20 +17,56 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
   add <- function(sheet, z) {
     if (!is.data.frame(z) || !nrow(z) || !ncol(z)) return(invisible(NULL))
     z <- z[, !names(z) %in% c(".plot_key", ".plant_category"), drop = FALSE]
-    names(z) <- gsub("_", " ", names(z), fixed = TRUE)
-    names(z) <- sub("^species name$", "Species", names(z))
-    names(z) <- sub("^plant category$", "Vegetation category", names(z))
-    names(z) <- sub("^n plots$", "Plots", names(z))
-    names(z) <- gsub("density ha", "density (stems/ha)", names(z), fixed = TRUE)
-    names(z) <- gsub("basal area ha", "basal area (m2/ha)", names(z), fixed = TRUE)
-    names(z) <- sub(" pct$", " (%)", names(z))
+    labels <- c(
+      boundary_id = "Boundary ID", plot_id = "Plot ID", tree_id = "Tree ID",
+      plant_category = "Category", species_name = "Species", genus = "Genus", family = "Family",
+      count = "Stem Count", sample_plot_size_m2 = "Plot Area (m²)",
+      dbh_cm = "DBH (cm)", height_m = "Height (m)",
+      basal_area_m2_tree = "BA per Tree (m²)", basal_area_m2_record = "BA per Record (m²)",
+      basal_area_m2 = "Plot BA (m²)", basal_area_ha = "BA (m²/ha)",
+      density_ha = "Density (stems/ha)", n_plots = "Plots",
+      abundance = "Abundance", relative_abundance_pct = "RA (%)",
+      n_sampled_plots = "Sampled Plots", n_present_plots = "Occupied Plots",
+      frequency_pct = "Frequency (%)", relative_frequency_pct = "RF (%)",
+      mean_density_ha = "Mean Density (stems/ha)", sd_density_ha = "Density SD",
+      se_density_ha = "Density SE", density_cv_pct = "Density CV (%)",
+      mean_basal_area_ha = "Mean BA (m²/ha)", sd_basal_area_ha = "BA SD",
+      se_basal_area_ha = "BA SE", basal_area_cv_pct = "BA CV (%)",
+      cv_pct = "CV (%)", relative_density_pct = "RD (%)",
+      relative_dominance_pct = "RDo (%)", relative_basal_area_pct = "Relative BA (%)",
+      ivi = "IVI", dbh_class = "DBH Class (cm)",
+      richness = "Richness", shannon = "Shannon", simpson = "Simpson", pielou = "Pielou",
+      mean_richness = "Mean Richness", sd_richness = "Richness SD",
+      mean_shannon = "Mean Shannon", sd_shannon = "Shannon SD",
+      mean_simpson = "Mean Simpson", sd_simpson = "Simpson SD",
+      mean_pielou = "Mean Pielou", sd_pielou = "Pielou SD",
+      n_records = "Records", n_stems_dbh = "Stems with DBH",
+      n_stems_height = "Stems with Height", mean_dbh_cm = "Mean DBH (cm)",
+      median_dbh_cm = "Median DBH (cm)", qmd_cm = "QMD (cm)",
+      mean_height_m = "Mean Height (m)", min_height_m = "Min Height (m)",
+      max_height_m = "Max Height (m)")
+    if (sheet %in% c("06_Density", "15_Regeneration")) {
+      labels["sd_density_ha"] <- "SD"; labels["se_density_ha"] <- "SE"
+    }
+    if (sheet == "08_Basal_Area") {
+      labels["sd_basal_area_ha"] <- "SD"; labels["se_basal_area_ha"] <- "SE"
+    }
+    ids <- intersect(c("boundary_id", "plot_id", "tree_id", x$settings$by,
+                       "plant_category", "species_name", "dbh_class"), names(z))
+    z <- z[, c(ids, setdiff(names(z), ids)), drop = FALSE]
+    original <- names(z)
+    mapped <- unname(labels[original])
+    missing <- is.na(mapped)
+    mapped[missing] <- tools::toTitleCase(gsub("_", " ", sub("^group_", "", original[missing])))
+    names(z) <- make.unique(mapped)
     openxlsx::addWorksheet(wb, sheet, gridLines = FALSE)
     openxlsx::writeData(wb, sheet, z, headerStyle = header, keepNA = FALSE)
     openxlsx::freezePane(wb, sheet, firstRow = TRUE)
     openxlsx::setColWidths(wb, sheet, seq_len(ncol(z)), widths = "auto")
+    openxlsx::setRowHeights(wb, sheet, 1, heights = 30)
     for (j in which(vapply(z, is.numeric, logical(1)))) {
       v <- z[[j]]
-      st <- if (all(is.na(v) | v == trunc(v))) integer else decimal
+      st <- if (original[j] %in% c("count", "n_plots", "n_records", "n_sampled_plots", "n_present_plots", "n_stems_dbh", "n_stems_height", "abundance", "richness")) integer else decimal
       openxlsx::addStyle(wb, sheet, st, rows = seq_len(nrow(z)) + 1L,
                          cols = j, gridExpand = TRUE, stack = TRUE)
     }
@@ -61,6 +97,7 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
       "Conventional descriptive SE assumes independent plots; design-based inference belongs to Module 3."))
   if (length(x$skipped)) methods <- rbind(methods, data.frame(
     Topic = paste("Unavailable:", names(x$skipped)), Method = unname(x$skipped)))
+  methods <- rbind(methods, data.frame(Topic = "Abbreviations", Method = "BA: basal area; RD: relative density; RF: relative frequency; RDo: relative dominance; RA: relative abundance; IVI: importance value index; QMD: quadratic mean diameter; SD: standard deviation; SE: standard error; CV: coefficient of variation."))
   add("01_Description", methods)
   openxlsx::setColWidths(wb, "01_Description", 2, widths = 100)
   openxlsx::addStyle(wb, "01_Description", openxlsx::createStyle(wrapText = TRUE),
