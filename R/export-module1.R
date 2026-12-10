@@ -153,9 +153,9 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
       "Hurlbert, S. H. (1971). The nonconcept of species diversity: A critique and alternative parameters. Ecology 52:577-586."),
     Reference = c("Shannon (1948)", "Simpson (1949); Hurlbert (1971), Eq. 4",
       "Pielou (1966); Magurran (2004)", "Curtis & McIntosh (1951), p. 482",
-      "https://doi.org/10.1002/j.1538-7305.1948.tb01338.x",
-      "https://doi.org/10.1038/163688a0",
-      "https://doi.org/10.1016/0022-5193(66)90013-0",
+      "",
+      "",
+      "",
       "", "", "")))
   add("01_Description", methods)
   openxlsx::setColWidths(wb, "01_Description", 3, widths = 55)
