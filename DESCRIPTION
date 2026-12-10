@@ -25,4 +25,7 @@ Encoding: UTF-8
 RoxygenNote: 7.3.3
 Suggests:
     readxl,
-    openxlsx
+    openxlsx,
+    shiny,
+    bslib,
+    DT
