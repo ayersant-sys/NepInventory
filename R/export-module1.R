@@ -60,7 +60,18 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
     mapped[missing] <- tools::toTitleCase(gsub("_", " ", sub("^group_", "", original[missing])))
     names(z) <- make.unique(mapped)
     openxlsx::addWorksheet(wb, sheet, gridLines = FALSE)
-    openxlsx::writeData(wb, sheet, z, headerStyle = header, keepNA = FALSE)
+    openxlsx::writeData(wb, sheet, z, headerStyle = header, keepNA = FALSE,
+                        borders = "surrounding", borderColour = "#707070",
+                        borderStyle = "thin")
+    if ("Species" %in% names(z)) {
+      total_rows <- which(!is.na(z$Species) & z$Species == "Overall") + 1L
+      if (length(total_rows)) {
+        total_style <- openxlsx::createStyle(textDecoration = "bold", border = "Top",
+                                             borderColour = "#707070")
+        openxlsx::addStyle(wb, sheet, total_style, rows = total_rows,
+                           cols = seq_len(ncol(z)), gridExpand = TRUE, stack = TRUE)
+      }
+    }
     openxlsx::freezePane(wb, sheet, firstRow = TRUE)
     openxlsx::setColWidths(wb, sheet, seq_len(ncol(z)), widths = "auto")
     openxlsx::setRowHeights(wb, sheet, 1, heights = 30)
