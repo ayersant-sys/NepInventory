@@ -129,7 +129,38 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
       "Kent, M. (2012). Vegetation Description and Data Analysis: A Practical Approach. 2nd ed. Wiley-Blackwell.",
       "Magurran, A. E. (2004). Measuring Biological Diversity. Blackwell Publishing.",
       "Cochran, W. G. (1977). Sampling Techniques. 3rd ed. Wiley.")))
+  methods$Reference <- ""
+  refs <- c("Density" = "Avery & Burkhart (2002)", "Basal area" = "Avery & Burkhart (2002)",
+    "Stand structure" = "Avery & Burkhart (2002)", "Descriptive statistics" = "Cochran (1977)",
+    "Composition" = "Kent (2012)", "Frequency" = "Curtis & McIntosh (1950); Kent (2012)",
+    "Importance value" = "Curtis & McIntosh (1951); Kent (2012)",
+    "Diversity" = "Shannon (1948); Simpson (1949); Pielou (1966); Hurlbert (1971); Magurran (2004)")
+  hit <- match(methods$Topic, names(refs))
+  methods$Reference[!is.na(hit)] <- unname(refs[hit[!is.na(hit)]])
+  methods <- rbind(methods, data.frame(
+    Topic = c("Shannon index", "Gini-Simpson index", "Pielou evenness", "IVI adaptation",
+              "Primary reference", "Primary reference", "Primary reference", "Primary reference",
+              "Primary reference", "Primary reference"),
+    Method = c("H = -sum(p x ln(p)); natural logarithms and observed species proportions.",
+      "1 - sum(p^2), using observed proportions. This is the with-replacement complement of concentration, not the finite-sample unbiased estimator.",
+      "J = H / ln(S), for S > 1. Otherwise undefined.",
+      "The original 1951 importance value used random-pair sampling. NepInventory uses fixed-plot occupancy for frequency and basal area for dominance.",
+      "Shannon, C. E. (1948). A mathematical theory of communication. Bell System Technical Journal 27:379-423.",
+      "Simpson, E. H. (1949). Measurement of diversity. Nature 163:688.",
+      "Pielou, E. C. (1966). The measurement of diversity in different types of biological collections. Journal of Theoretical Biology 13:131-144.",
+      "Curtis, J. T. & McIntosh, R. P. (1950). The interrelations of certain analytic and synthetic phytosociological characters. Ecology 31:434-455.",
+      "Curtis, J. T. & McIntosh, R. P. (1951). An upland forest continuum in the prairie-forest border region of Wisconsin. Ecology 32:476-496.",
+      "Hurlbert, S. H. (1971). The nonconcept of species diversity: A critique and alternative parameters. Ecology 52:577-586."),
+    Reference = c("Shannon (1948)", "Simpson (1949); Hurlbert (1971), Eq. 4",
+      "Pielou (1966); Magurran (2004)", "Curtis & McIntosh (1951), p. 482",
+      "https://doi.org/10.1002/j.1538-7305.1948.tb01338.x",
+      "https://doi.org/10.1038/163688a0",
+      "https://doi.org/10.1016/0022-5193(66)90013-0",
+      "", "", "")))
   add("01_Description", methods)
+  openxlsx::setColWidths(wb, "01_Description", 3, widths = 55)
+  openxlsx::addStyle(wb, "01_Description", openxlsx::createStyle(wrapText = TRUE),
+                     rows = seq_len(nrow(methods)) + 1L, cols = 3, stack = TRUE)
   openxlsx::setColWidths(wb, "01_Description", 2, widths = 100)
   openxlsx::addStyle(wb, "01_Description", openxlsx::createStyle(wrapText = TRUE),
                      rows = seq_len(nrow(methods)) + 1L, cols = 2, stack = TRUE)
