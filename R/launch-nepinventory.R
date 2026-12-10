@@ -7,26 +7,46 @@ launch_nepinventory <- function(launch.browser = TRUE) {
     if (!requireNamespace(pkg, quietly = TRUE))
       stop("Install the optional package: ", pkg, call. = FALSE)
   }
+  logo_dir <- system.file("www", package = "NepInventory")
+  has_logo <- nzchar(logo_dir) && file.exists(file.path(logo_dir, "logo.png"))
+  if (has_logo) shiny::addResourcePath("nepinventory-assets", logo_dir)
   ui <- shiny::fluidPage(
     theme = bslib::bs_theme(version = 5, primary = "#246343"),
     shiny::tags$head(shiny::tags$style(shiny::HTML("
-      body { background: #f4f7f5; color: #20352b; }
-      .ni-header { background: #173f30; color: white; padding: 22px 28px; margin: 0 -12px 24px; }
-      .ni-header h1 { font-size: 30px; font-weight: 700; margin: 0 0 4px; }
+      body { background: #eef3ef; color: #20352b; font-size: 17px; }
+      .ni-header { background: #173f30; color: white; padding: 16px 28px; margin: 0 -12px 20px; display: flex; align-items: center; gap: 22px; background: linear-gradient(110deg,#073d29,#20583e); }
+      .ni-header h1 { font-size: 36px; font-weight: 700; margin: 0 0 4px; }
       .ni-header p { margin: 0; color: #dcebe2; }
       .well { background: white; border: 1px solid #dce5df; border-radius: 10px; padding: 20px; }
       .tab-content { background: white; padding: 22px; border: 1px solid #dce5df; border-top: 0; border-radius: 0 0 10px 10px; min-height: 460px; }
       .nav-tabs .nav-link { padding: 12px 18px; font-weight: 500; }
-      .ni-step { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #527061; font-weight: 700; margin: 12px 0; }
+      .ni-step { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #527061; font-weight: 700; margin: 12px 0; }
       .ni-kpi { background: #f4f7f5; border: 1px solid #dce5df; padding: 16px; border-radius: 8px; margin-bottom: 16px; }
-      .ni-kpi strong { display: block; font-size: 26px; }
-      .ni-help { color: #52665b; font-size: 13px; }
+      .ni-kpi strong { display: block; font-size: 32px; }
+      .ni-help { color: #52665b; font-size: 15px; }
       #run { width: 100%; font-weight: 600; }
-      pre { white-space: pre-wrap; }
+      pre { white-space: pre-wrap; font-size: 15px; }
+      .ni-logo { width: 104px; height: auto; flex-shrink: 0; }
+      .ni-header small { font-size: 15px; }
+      .well { box-shadow: 0 3px 14px #173f3010; }
+      .well hr { margin: 14px 0; }
+      .well .form-group { margin-bottom: 14px; }
+      .form-control, .form-select, .selectize-input, .selectize-dropdown, .btn { font-size: 16px; }
+      .ni-kpi { background: white; border-top: 4px solid #347b53; box-shadow: 0 2px 8px #173f3010; }
+      .nav-tabs .nav-link.active { color: #155438; border-top: 3px solid #347b53; font-weight: 700; }
+      table.dataTable { font-size: 16px; }
+      table.dataTable thead th { background: #e7efe9; color: #173f30; }
+      .ni-chart-controls { background: #eef3ef; padding: 16px; border-radius: 8px; margin-bottom: 20px; }
+      .ni-chart-controls .shiny-input-container { width: 100%; }
+      #run { padding: 12px; }
+      @media(max-width: 700px) { .ni-logo { width: 72px; } .ni-header h1 { font-size: 28px; } }
+
     "))),
-    shiny::div(class = "ni-header", shiny::h1("NepInventory"),
-      shiny::p("Forest inventory analysis in Nepal"),
-      shiny::tags$small("Module 1 | Forest structure, composition and diversity")),
+    shiny::div(class = "ni-header",
+      if (has_logo) shiny::tags$img(src = "nepinventory-assets/logo.png", class = "ni-logo", alt = "NepInventory logo"),
+      shiny::div(shiny::h1("NepInventory"),
+        shiny::p("Forest inventory analysis in Nepal"),
+        shiny::tags$small("Module 1 | Forest structure, composition and diversity"))),
     shiny::sidebarLayout(
       shiny::sidebarPanel(
         shiny::div(class = "ni-step", "01 / Inventory input"),
@@ -51,10 +71,11 @@ launch_nepinventory <- function(launch.browser = TRUE) {
           shiny::tabPanel("Results", shiny::verbatimTextOutput("status"),
             shiny::selectInput("sheet", "Result table", choices = NULL), DT::DTOutput("results")),
           shiny::tabPanel("Visual summary",
-            shiny::selectInput("chart", "Attribute", choices = c("Density", "Basal area", "Diameter structure", "Species composition", "Species density", "Species frequency", "Species basal area", "Species dominance", "Importance Value Index", "Species diameter structure", "Regeneration")),
-            shiny::selectInput("visual_category", "Display category", choices = c("All" = "")),
-            shiny::selectizeInput("visual_species", "Display species (optional)", choices = NULL, multiple = TRUE),
-            shiny::plotOutput("visual", height = "420px"))
+            shiny::h4("Explore inventory results"),
+            shiny::div(class = "ni-chart-controls", shiny::fluidRow(shiny::column(4, shiny::selectInput("chart", "Attribute", choices = c("Density", "Basal area", "Diameter structure", "Species composition", "Species density", "Species frequency", "Species basal area", "Species dominance", "Importance Value Index", "Species diameter structure", "Regeneration"))),
+            shiny::column(4, shiny::selectInput("visual_category", "Display category", choices = c("All" = ""))),
+            shiny::column(4, shiny::selectizeInput("visual_species", "Display species (optional)", choices = NULL, multiple = TRUE)))),
+            shiny::plotOutput("visual", height = "auto"))
         ), width = 9
       )
     )
@@ -148,7 +169,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
       DT::datatable(openxlsx::read.xlsx(workbook(), sheet = input$sheet, check.names = FALSE),
                     rownames = FALSE, options = list(scrollX = TRUE, pageLength = 15))
     })
-    output$visual <- shiny::renderPlot({
+    visual_data <- shiny::reactive({
       shiny::req(result())
       a <- result()$analyses
       spec <- switch(input$chart,
@@ -173,15 +194,39 @@ launch_nepinventory <- function(launch.browser = TRUE) {
       shiny::validate(shiny::need(nrow(z) > 0, "No values for this selection."))
       keys <- intersect(c(result()$settings$by, "plant_category", "species_name", "dbh_class"), names(z))
       labels <- if (length(keys)) apply(z[keys], 1, paste, collapse = " / ") else rep("Overall", nrow(z))
+      list(z = z, field = field, unit = unit, keys = keys, labels = labels)
+    })
+    output$visual <- shiny::renderPlot({
+      v <- visual_data()
+      z <- v$z; field <- v$field; unit <- v$unit; keys <- v$keys; labels <- v$labels
+      graphics::par(cex.axis = 1.25, cex.lab = 1.35, cex.main = 1.4, font.main = 2,
+                    col.axis = "#20352b", col.lab = "#20352b", col.main = "#173f30")
       if ("dbh_class" %in% names(z)) {
-        graphics::par(mar = c(10, 5, 2, 1))
-        graphics::barplot(z[[field]], names.arg = labels, las = 2, col = "#478362", ylab = unit, cex.names = 0.75)
+        panel_keys <- setdiff(keys, "dbh_class")
+        panel <- if (length(panel_keys)) apply(z[panel_keys], 1, paste, collapse = " / ") else rep("Overall", nrow(z))
+        panels <- unique(panel)
+        graphics::par(mfrow = c(length(panels), 1), mar = c(5, 5, 3, 1))
+        for (p in panels) {
+          q <- z[panel == p, , drop = FALSE]
+          graphics::barplot(q[[field]], names.arg = q$dbh_class, las = 2,
+            col = "#347b53", border = NA, ylim = c(0, max(1, z[[field]]) * 1.12),
+            ylab = unit, main = p, cex.names = 1.1)
+          graphics::mtext("DBH class (cm)", side = 1, line = 3.7, cex = 1.1)
+        }
       } else {
         ord <- order(z[[field]])
-        graphics::par(mar = c(5, 17, 2, 1))
+        graphics::par(mar = c(5, min(24, max(9, max(nchar(labels)) * 0.46)), 4, 1))
         graphics::barplot(z[[field]][ord], names.arg = labels[ord], horiz = TRUE, las = 1,
-                          col = "#478362", xlab = unit, cex.names = 0.8)
+                          col = "#347b53", border = NA, xlab = unit, main = input$chart, cex.names = 1.1)
       }
+    }, height = function() {
+      v <- visual_data()
+      if ("dbh_class" %in% names(v$z)) {
+        k <- setdiff(v$keys, "dbh_class")
+        n <- if (length(k)) nrow(unique(v$z[k])) else 1L
+        return(max(420, 360 * n))
+      }
+      max(440, 32 * nrow(v$z) + 120)
     })
     output$download_ui <- shiny::renderUI({
       if (!is.null(workbook())) shiny::downloadButton("download", "Download Excel results")
