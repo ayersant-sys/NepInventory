@@ -270,24 +270,20 @@ forest_diversity <- function(data, by = NULL, taxon = "species_name", plant_cate
 
   summary_keys <- c(by, category_col)
   one_summary <- function(z) {
-    data.frame(
-      n_plots = nrow(z),
-      mean_richness = mean(z$richness, na.rm = TRUE),
-      sd_richness = if (nrow(z) > 1) stats::sd(z$richness, na.rm = TRUE) else NA_real_,
-      mean_shannon = mean(z$shannon, na.rm = TRUE),
-      sd_shannon = if (nrow(z) > 1) stats::sd(z$shannon, na.rm = TRUE) else NA_real_,
-      mean_simpson = mean(z$simpson, na.rm = TRUE),
-      sd_simpson = if (nrow(z) > 1) stats::sd(z$simpson, na.rm = TRUE) else NA_real_,
-      mean_pielou = if (all(is.na(z$pielou))) NA_real_ else mean(z$pielou, na.rm = TRUE),
-      sd_pielou = if (sum(!is.na(z$pielou)) > 1) stats::sd(z$pielou, na.rm = TRUE) else NA_real_
-    )
+    out <- data.frame(n_plots = nrow(z))
+    for (metric in c("richness", "shannon", "simpson", "pielou")) {
+      out <- cbind(out, .m1_valid_stats(z[[metric]], metric))
+    }
+    out
   }
+  pooled <- .m1_restore_names(.m1_split_apply(d, summary_keys, calc_one))
   result <- .m1_split_apply(plot_data, summary_keys, one_summary)
   result <- .m1_restore_names(result)
   plot_data <- .m1_restore_names(plot_data)
 
   ans <- list(
     result = result,
+    pooled = pooled,
     plot_data = plot_data,
     figure_data = plot_data,
     interpretation = "Diversity was calculated at the sampled-plot level. Shannon uses natural logarithms, Simpson is reported as 1 - sum(p^2), and Pielou evenness is Shannon divided by log(richness).",
@@ -352,6 +348,18 @@ forest_structure <- function(data, by = NULL, plant_category = NULL, dbh_breaks 
   }
   result <- .m1_split_apply(d, keys, calc)
   result <- .m1_restore_names(result)
+
+  plot_keys <- unique(c(".plot_key", "plot_id", intersect("boundary_id", names(d)), keys))
+  plot_summary <- .m1_split_apply(d, plot_keys, calc)
+  plot_statistics <- .m1_split_apply(plot_summary, keys, function(z) {
+    out <- data.frame(n_plots = nrow(z))
+    for (metric in intersect(c("mean_dbh_cm", "qmd_cm", "mean_height_m"), names(z))) {
+      out <- cbind(out, .m1_valid_stats(z[[metric]], metric))
+    }
+    out
+  })
+  plot_summary <- .m1_restore_names(plot_summary)
+  plot_statistics <- .m1_restore_names(plot_statistics)
 
   dbh_classes <- NULL
   dbh_class_analysis <- NULL
@@ -431,6 +439,8 @@ forest_structure <- function(data, by = NULL, plant_category = NULL, dbh_breaks 
   ans <- list(
     result = result,
     plot_data = d,
+    plot_summary = plot_summary,
+    plot_statistics = plot_statistics,
     figure_data = dbh_classes,
     dbh_classes = dbh_classes,
     dbh_class_analysis = dbh_class_analysis,
@@ -532,4 +542,16 @@ print.forest_structure_analysis <- function(x, ...) {
     for (nm in names(x$skipped)) cat(" - ", nm, ": ", x$skipped[[nm]], "\n", sep = "")
   }
   invisible(x)
+}
+
+# Descriptive statistics over finite plot-level observations.
+.m1_valid_stats <- function(v, metric) {
+  v <- v[is.finite(v)]
+  n <- length(v)
+  m <- if (n) mean(v) else NA_real_
+  s <- if (n > 1L) stats::sd(v) else NA_real_
+  out <- data.frame(n, m, s, if (n > 1L) s / sqrt(n) else NA_real_,
+                    if (n > 1L && m != 0) 100 * s / abs(m) else NA_real_)
+  names(out) <- paste0(c("n_", "mean_", "sd_", "se_", "cv_"), metric)
+  out
 }
