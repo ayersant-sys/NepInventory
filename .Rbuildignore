@@ -4,3 +4,6 @@
 ^\.github$
 ^[^/]+\.xlsx$
 ^docs$
+^_pkgdown\.yml$
+^site$
+^vignettes$
