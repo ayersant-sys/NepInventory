@@ -10,8 +10,7 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
   if (!inherits(x, "forest_structure_analysis")) x <- structure_analysis(x)
   a <- x$analyses
   wb <- openxlsx::createWorkbook(creator = "NepInventory")
-  header <- openxlsx::createStyle(textDecoration = "bold", border = c("top", "bottom", "left", "right"),
-                                 borderColour = "#B0B0B0", wrapText = FALSE,
+  header <- openxlsx::createStyle(textDecoration = "bold", wrapText = FALSE,
                                  valign = "center", halign = "center")
   decimal <- openxlsx::createStyle(numFmt = "0.00")
   integer <- openxlsx::createStyle(numFmt = "0")
@@ -60,15 +59,12 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
     missing <- is.na(mapped)
     mapped[missing] <- tools::toTitleCase(gsub("_", " ", sub("^group_", "", original[missing])))
     names(z) <- make.unique(mapped)
-    openxlsx::addWorksheet(wb, sheet, gridLines = FALSE)
-    openxlsx::writeData(wb, sheet, z, headerStyle = header, keepNA = FALSE,
-                        borders = "all", borderColour = "#B0B0B0",
-                        borderStyle = "thin")
+    openxlsx::addWorksheet(wb, sheet, gridLines = TRUE)
+    openxlsx::writeData(wb, sheet, z, headerStyle = header, keepNA = FALSE)
     if ("Species" %in% names(z)) {
       total_rows <- which(!is.na(z$Species) & z$Species == "Overall") + 1L
       if (length(total_rows)) {
-        total_style <- openxlsx::createStyle(textDecoration = "bold", border = "Top",
-                                             borderColour = "#707070")
+        total_style <- openxlsx::createStyle(textDecoration = "bold")
         openxlsx::addStyle(wb, sheet, total_style, rows = total_rows,
                            cols = seq_len(ncol(z)), gridExpand = TRUE, stack = TRUE)
       }
