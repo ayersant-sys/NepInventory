@@ -21,17 +21,17 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
     labels <- c(
       boundary_id = "Boundary ID", plot_id = "Plot ID", tree_id = "Tree ID",
       plant_category = "Category", species_name = "Species", genus = "Genus", family = "Family",
-      count = "Stem Count", sample_plot_size_m2 = "Plot Area (m²)",
+      count = "Stem Count", sample_plot_size_m2 = "Plot Area (m\u00b2)",
       dbh_cm = "DBH (cm)", height_m = "Height (m)",
-      basal_area_m2_tree = "BA per Tree (m²)", basal_area_m2_record = "BA per Record (m²)",
-      basal_area_m2 = "Plot BA (m²)", basal_area_ha = "BA (m²/ha)",
+      basal_area_m2_tree = "BA per Tree (m\u00b2)", basal_area_m2_record = "BA per Record (m\u00b2)",
+      basal_area_m2 = "Plot BA (m\u00b2)", basal_area_ha = "BA (m\u00b2/ha)",
       density_ha = "Density (stems/ha)", n_plots = "Plots",
       abundance = "Abundance", relative_abundance_pct = "RA (%)",
       n_sampled_plots = "Sampled Plots", n_present_plots = "Occupied Plots",
       frequency_pct = "Frequency (%)", relative_frequency_pct = "RF (%)",
       mean_density_ha = "Mean Density (stems/ha)", sd_density_ha = "Density SD",
       se_density_ha = "Density SE", density_cv_pct = "Density CV (%)",
-      mean_basal_area_ha = "Mean BA (m²/ha)", sd_basal_area_ha = "BA SD",
+      mean_basal_area_ha = "Mean BA (m\u00b2/ha)", sd_basal_area_ha = "BA SD",
       se_basal_area_ha = "BA SE", basal_area_cv_pct = "BA CV (%)",
       cv_pct = "CV (%)", CV_pct = "CV (%)", N = "N", valid_plots = "Valid Plots", relative_density_pct = "RD (%)",
       relative_dominance_pct = "RDo (%)", relative_basal_area_pct = "Relative BA (%)",
@@ -199,7 +199,7 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
   s <- a$stand_structure$result; v <- a$diversity$result
   rows <- list(
     forest_rows(d, "mean_density_ha", "Density", "stems/ha", "Plots", "sd_density_ha", "se_density_ha", "cv_pct", "n_plots"),
-    forest_rows(b, "mean_basal_area_ha", "Basal area", "m²/ha", "Plots", "sd_basal_area_ha", "se_basal_area_ha", "cv_pct", "n_plots"),
+    forest_rows(b, "mean_basal_area_ha", "Basal area", "m\u00b2/ha", "Plots", "sd_basal_area_ha", "se_basal_area_ha", "cv_pct", "n_plots"),
     forest_rows(s, "mean_dbh_cm", "Mean DBH", "cm", "Pooled stems", n = "n_stems_dbh"),
     forest_rows(s, "qmd_cm", "QMD", "cm", "Pooled stems", n = "n_stems_dbh"),
     forest_rows(s, "mean_height_m", "Mean height", "m", "Pooled stems", n = "n_stems_height"))
