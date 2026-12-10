@@ -9,24 +9,44 @@ launch_nepinventory <- function(launch.browser = TRUE) {
   }
   ui <- shiny::fluidPage(
     theme = bslib::bs_theme(version = 5, primary = "#246343"),
-    shiny::titlePanel("NepInventory"),
-    shiny::p("Forest inventory analysis | Module 1: Structure, Composition and Diversity"),
+    shiny::tags$head(shiny::tags$style(shiny::HTML("
+      body { background: #f4f7f5; color: #20352b; }
+      .ni-header { background: #173f30; color: white; padding: 22px 28px; margin: 0 -12px 24px; }
+      .ni-header h1 { font-size: 30px; font-weight: 700; margin: 0 0 4px; }
+      .ni-header p { margin: 0; color: #dcebe2; }
+      .well { background: white; border: 1px solid #dce5df; border-radius: 10px; padding: 20px; }
+      .tab-content { background: white; padding: 22px; border: 1px solid #dce5df; border-top: 0; border-radius: 0 0 10px 10px; min-height: 460px; }
+      .nav-tabs .nav-link { padding: 12px 18px; font-weight: 500; }
+      .ni-step { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #527061; font-weight: 700; margin: 12px 0; }
+      .ni-kpi { background: #f4f7f5; border: 1px solid #dce5df; padding: 16px; border-radius: 8px; margin-bottom: 16px; }
+      .ni-kpi strong { display: block; font-size: 26px; }
+      .ni-help { color: #52665b; font-size: 13px; }
+      #run { width: 100%; font-weight: 600; }
+      pre { white-space: pre-wrap; }
+    "))),
+    shiny::div(class = "ni-header", shiny::h1("NepInventory"),
+      shiny::p("Forest inventory analysis in Nepal"),
+      shiny::tags$small("Module 1 | Forest structure, composition and diversity")),
     shiny::sidebarLayout(
       shiny::sidebarPanel(
+        shiny::div(class = "ni-step", "01 / Inventory input"),
         shiny::fileInput("inventory", "Upload inventory", accept = c(".csv", ".xlsx", ".xls")),
         shiny::downloadButton("template", "Download CSV template"),
         shiny::hr(),
+        shiny::div(class = "ni-step", "02 / Analysis settings"),
         shiny::selectizeInput("groups", "Grouping variables", choices = NULL, multiple = TRUE),
         shiny::selectInput("category", "Vegetation category", choices = c("All categories" = "")),
         shiny::numericInput("width", "DBH class width (cm)", value = 10, min = 1),
+        shiny::p(class = "ni-help", "Leave grouping empty for an overall analysis. Change settings and run again to update results."),
         shiny::actionButton("run", "Run analysis", class = "btn-primary"),
         shiny::hr(),
+        shiny::div(class = "ni-step", "03 / Export"),
         shiny::uiOutput("download_ui"),
         width = 3
       ),
       shiny::mainPanel(
         shiny::tabsetPanel(id = "tabs",
-          shiny::tabPanel("Data input", shiny::h4("Inventory preview"), DT::DTOutput("preview")),
+          shiny::tabPanel("Data input", shiny::h4("Inventory overview"), shiny::uiOutput("overview"), shiny::p(class = "ni-help", "Upload a single-sheet inventory in CSV or Excel format. Use the template for the expected column names."), shiny::h5("Inventory preview"), DT::DTOutput("preview")),
           shiny::tabPanel("Validation", shiny::verbatimTextOutput("validation"), DT::DTOutput("availability")),
           shiny::tabPanel("Results", shiny::verbatimTextOutput("status"),
             shiny::selectInput("sheet", "Result table", choices = NULL), DT::DTOutput("results")),
@@ -65,6 +85,15 @@ launch_nepinventory <- function(launch.browser = TRUE) {
         shiny::updateSelectInput(session, "category", choices = c("All categories" = "", cats), selected = "")
       }
     })
+    output$overview <- shiny::renderUI({
+      if (is.null(input$inventory)) return(shiny::p("No inventory uploaded yet."))
+      p <- prepared()
+      if (inherits(p, "error")) return(shiny::p("Review the Validation tab to correct the input."))
+      kpi <- function(label, value) shiny::column(3, shiny::div(class = "ni-kpi", shiny::tags$small(label), shiny::strong(value)))
+      shiny::fluidRow(kpi("Records", nrow(p$records)), kpi("Sampled plots", nrow(p$plots)),
+        kpi("Species recorded", length(unique(stats::na.omit(p$records$species_name)))),
+        kpi("Grouping variables", length(p$group_columns)))
+    })
     output$preview <- DT::renderDT({
       DT::datatable(raw(), options = list(scrollX = TRUE, pageLength = 10), rownames = FALSE)
     })
@@ -100,7 +129,10 @@ launch_nepinventory <- function(launch.browser = TRUE) {
           cats <- sort(unique(stats::na.omit(d$plant_category)))
           shiny::updateSelectInput(session, "visual_category", choices = c("All" = "", cats), selected = "")
           shiny::updateSelectizeInput(session, "visual_species", choices = sort(unique(stats::na.omit(d$species_name))), selected = character())
-          shiny::updateSelectInput(session, "sheet", choices = openxlsx::getSheetNames(f), selected = "02_Forest_Summary")
+          sheets <- openxlsx::getSheetNames(f)
+          labels <- gsub("_", " ", sub("^[0-9]+_", "", sheets))
+          shiny::updateSelectInput(session, "sheet", choices = stats::setNames(sheets, labels),
+            selected = if ("02_Forest_Summary" %in% sheets) "02_Forest_Summary" else sheets[1])
           shiny::updateTabsetPanel(session, "tabs", selected = "Results")
         })
       }, error = function(e) { failure(conditionMessage(e)); shiny::updateTabsetPanel(session, "tabs", selected = "Results") })
