@@ -33,7 +33,7 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
       se_density_ha = "Density SE", density_cv_pct = "Density CV (%)",
       mean_basal_area_ha = "Mean BA (m²/ha)", sd_basal_area_ha = "BA SD",
       se_basal_area_ha = "BA SE", basal_area_cv_pct = "BA CV (%)",
-      cv_pct = "CV (%)", CV_pct = "CV (%)", N = "N", relative_density_pct = "RD (%)",
+      cv_pct = "CV (%)", CV_pct = "CV (%)", N = "N", valid_plots = "Valid Plots", relative_density_pct = "RD (%)",
       relative_dominance_pct = "RDo (%)", relative_basal_area_pct = "Relative BA (%)",
       ivi = "IVI", dbh_class = "DBH Class (cm)",
       richness = "Richness", shannon = "Shannon", simpson = "Simpson", pielou = "Pielou",
@@ -76,9 +76,14 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
     for (j in which(vapply(z, is.numeric, logical(1)))) {
       v <- z[[j]]
       st <- if (original[j] %in% c("count", "n_plots", "n_records", "n_sampled_plots", "n_present_plots", "n_stems_dbh", "n_stems_height", "abundance", "richness")) integer else decimal
+      if (original[j] %in% c("valid_plots", "N")) st <- integer
       if (grepl("basal_area_m2|^ba_m2", original[j])) st <- fine
       openxlsx::addStyle(wb, sheet, st, rows = seq_len(nrow(z)) + 1L,
                          cols = j, gridExpand = TRUE, stack = TRUE)
+      if (sheet == "06_Diversity" && original[j] == "Pooled") {
+        rr <- which(z$Index == "Richness") + 1L
+        if (length(rr)) openxlsx::addStyle(wb, sheet, integer, rows = rr, cols = j, stack = TRUE)
+      }
     }
     invisible(NULL)
   }
@@ -196,7 +201,33 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
       names(pooled)[names(pooled) == metric] <- paste0("pooled_", metric)
     v <- join(v, pooled, keys)
   }
-  add("06_Diversity", v)
+  if (is.data.frame(v) && nrow(v)) {
+    diversity_long <- do.call(rbind, lapply(c("richness", "shannon", "simpson", "pielou"), function(metric) {
+      z <- v[, intersect(keys, names(v)), drop = FALSE]
+      z$Index <- tools::toTitleCase(metric)
+      get <- function(prefix) {
+        nm <- paste0(prefix, "_", metric)
+        if (nm %in% names(v)) v[[nm]] else rep(NA_real_, nrow(v))
+      }
+      z$valid_plots <- get("n")
+      z$Mean <- get("mean")
+      z$SD <- get("sd")
+      z$SE <- get("se")
+      z$CV_pct <- get("cv")
+      z$Pooled <- get("pooled")
+      z
+    }))
+    ordering <- lapply(intersect(groups, names(diversity_long)), function(k) diversity_long[[k]])
+    if ("plant_category" %in% names(diversity_long)) {
+      cat <- as.character(diversity_long$plant_category)
+      rank <- match(tolower(cat), c("tree", "sapling", "seedling"))
+      rank[is.na(rank)] <- 4L
+      ordering <- c(ordering, list(rank, cat))
+    }
+    ordering <- c(ordering, list(match(diversity_long$Index, c("Richness", "Shannon", "Simpson", "Pielou"))))
+    diversity_long <- diversity_long[do.call(order, ordering), , drop = FALSE]
+    add("06_Diversity", diversity_long)
+  }
   add("07_Diameter_Structure", a$stand_structure$dbh_class_analysis$total$summary)
   add("08_Species_Diameter", a$stand_structure$dbh_class_analysis$by_species$summary)
   add("09_Regeneration", combine(a$regeneration$result))
