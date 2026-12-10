@@ -1,0 +1,33 @@
+url: https://ayersant-sys.github.io/NepInventory/
+destination: site
+template:
+  bootstrap: 5
+  bslib:
+    primary: "#1e6a46"
+    bg: "#ffffff"
+    fg: "#17211c"
+    navbar-bg: "#123f2d"
+    navbar-light-color: "#d7e7dd"
+    navbar-light-hover-color: "#ffffff"
+    code-bg: "#eef4f0"
+navbar:
+  structure:
+    left: [intro, reference, methods, help, news]
+    right: [search, github]
+  components:
+    intro:
+      text: Get started
+      href: articles/module1-user-guide.html
+    methods:
+      text: Methods & Equations
+      href: articles/module1-scientific-methods.html
+    help:
+      text: Help & Troubleshooting
+      href: articles/module1-faq.html
+articles:
+- title: Module 1
+  navbar: ~
+  contents:
+  - module1-user-guide
+  - module1-scientific-methods
+  - module1-faq
