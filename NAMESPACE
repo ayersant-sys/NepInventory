@@ -24,3 +24,5 @@ S3method(print,forest_diversity_result)
 S3method(print,forest_structure_result)
 S3method(print,forest_regeneration_result)
 S3method(print,forest_structure_analysis)
+
+export(export_module1)
