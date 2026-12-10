@@ -103,7 +103,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
       shiny::mainPanel(
         shiny::tabsetPanel(id = "tabs",
           shiny::tabPanel("Data input", shiny::h4("Inventory overview"), shiny::uiOutput("overview"), shiny::p(class = "ni-help", "Upload a single-sheet inventory in CSV or Excel format. Use the template for the expected column names."), shiny::h5("Inventory preview"), DT::DTOutput("preview")),
-          shiny::tabPanel("Validation", shiny::verbatimTextOutput("validation"), DT::DTOutput("availability")),
+          shiny::tabPanel("Data Quality & Readiness", value = "quality", shiny::h4("Data quality and analysis readiness"), shiny::p("Check input requirements before analysis. These checks do not establish sampling adequacy or field measurement accuracy."), shiny::uiOutput("validation"), shiny::h5("Input observations"), DT::DTOutput("quality_notes"), shiny::h5("Module 1 analysis readiness"), DT::DTOutput("availability"), shiny::p(class = "ni-help", "Potential availability is based on the uploaded inventory, not the selected analysis settings. Final eligibility is checked when analysis runs.")),
           shiny::tabPanel("Results", shiny::verbatimTextOutput("status"),
             shiny::selectInput("sheet", "Result table", choices = NULL), DT::DTOutput("results")),
           shiny::tabPanel("Visual summary",
@@ -117,7 +117,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
     )),
       shiny::tabPanel("Help & Documentation", shiny::h3("Getting started"),
         shiny::p("Download the CSV template from Module 1. Use one row per tree or aggregated regeneration record, with plot_id and species_name for positive counts. Record sampled empty plots with count = 0. Supply sample_plot_size_m2 for area-standardized analyses."),
-        shiny::p("Upload your file, review validation, choose grouping and diameter class width, then run analysis. Download the Excel tables after reviewing results."),
+        shiny::p("Upload your file, review data quality, choose grouping and diameter class width, then run analysis. Download the Excel tables after reviewing results."),
         shiny::downloadButton("example_inventory", "Download example inventory"),
         shiny::p("Full scientific documentation and citation guidance are forthcoming.")),
       shiny::tabPanel("About", shiny::h3("About NepInventory"),
@@ -167,7 +167,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
     output$overview <- shiny::renderUI({
       if (is.null(input$inventory)) return(shiny::p("No inventory uploaded yet."))
       p <- prepared()
-      if (inherits(p, "error")) return(shiny::p("Review the Validation tab to correct the input."))
+      if (inherits(p, "error")) return(shiny::p("Review the Data Quality & Readiness tab to correct the input."))
       kpi <- function(label, value) shiny::column(3, shiny::div(class = "ni-kpi", shiny::tags$small(label), shiny::strong(value)))
       shiny::fluidRow(kpi("Records", nrow(p$records)), kpi("Sampled plots", nrow(p$plots)),
         kpi("Species recorded", length(unique(stats::na.omit(p$records$species_name)))),
@@ -176,26 +176,53 @@ launch_nepinventory <- function(launch.browser = TRUE) {
     output$preview <- DT::renderDT({
       DT::datatable(raw(), options = list(scrollX = TRUE, pageLength = 10), rownames = FALSE)
     })
-    output$validation <- shiny::renderText({
+    output$validation <- shiny::renderUI({
+      if (is.null(input$inventory)) return(shiny::div(class = "alert alert-secondary", "Upload an inventory to begin checking data quality."))
+      p <- prepared()
+      if (inherits(p, "error")) return(shiny::div(class = "alert alert-danger",
+        shiny::strong("Input error: correction required"), shiny::p(conditionMessage(p))))
+      shiny::div(class = "alert alert-success", shiny::strong("Basic input checks passed"),
+        shiny::p(paste(nrow(p$records), "records across", nrow(p$plots), "sampled plots. Analysis-specific requirements still apply.")))
+    })
+    output$quality_notes <- DT::renderDT({
       shiny::req(input$inventory)
       p <- prepared()
-      if (inherits(p, "error")) return(paste("Validation failed:", conditionMessage(p)))
-      paste("Input accepted by core validation.",
-            nrow(p$records), "records;", nrow(p$plots), "plots.",
-            "Availability is preliminary; individual analyses may still be skipped.")
+      shiny::validate(shiny::need(!inherits(p, "error"), "Correct the input error first."))
+      d <- p$records
+      positive <- !is.na(d$count) & d$count > 0
+      fields <- c("sample_plot_size_m2", "dbh_cm", "height_m", "plant_category")
+      notes <- c("Required for area-standardized estimates, including sampled empty plots.",
+        "Required for basal area and diameter structure; may be intentionally absent for regeneration.",
+        "Required for height summaries; may be intentionally absent for regeneration.",
+        "Needed to distinguish vegetation layers and identify regeneration.")
+      missing <- vapply(fields, function(f) if (f %in% names(d)) sum(is.na(d[[f]])) else nrow(d), integer(1))
+      z <- data.frame(Field = fields, Missing_records = missing,
+        Status = ifelse(missing == 0, "Present", ifelse(missing == nrow(d), "Not supplied", "Partly supplied")),
+        Interpretation = notes, check.names = FALSE)
+      z <- rbind(z, data.frame(Field = "count", Missing_records = sum(is.na(d$count)),
+        Status = if (anyNA(d$count)) "Review" else "Present after preparation",
+        Interpretation = if (!"count" %in% names(raw())) "Count defaults to one per record." else "Preparation may default missing counts to one for identified records. Review original counts."))
+      DT::datatable(z, rownames = FALSE, options = list(dom = "t", paging = FALSE, scrollX = TRUE))
     })
     output$availability <- DT::renderDT({
       shiny::req(input$inventory)
       p <- prepared()
       shiny::validate(shiny::need(!inherits(p, "error"), "Correct input errors first."))
       a <- p$availability$analyses
-      DT::datatable(data.frame(Analysis = names(a), Available = unlist(a)),
-                    rownames = FALSE, options = list(dom = "t", paging = FALSE))
+      keys <- c("composition", "density", "frequency", "basal_area", "ivi", "diversity", "stand_structure", "regeneration")
+      labels <- c("Species composition", "Density", "Frequency", "Basal area and dominance", "Importance Value Index", "Diversity", "Stand structure", "Regeneration")
+      requirements <- c("Species and positive counts", "Species, counts and plot area", "Species and plot identity", "DBH and plot area", "Species, counts, DBH and plot area", "Species and counts", "DBH or height", "Species, counts, plot area and regeneration categories")
+      ready <- vapply(keys, function(k) isTRUE(a[[k]]), logical(1))
+      d <- p$records
+      ready[keys == "regeneration"] <- ready[keys == "regeneration"] && any(tolower(trimws(as.character(d$plant_category))) %in% c("seedling", "sapling", "regeneration", "regen", "seedlings", "saplings"))
+      z <- data.frame(Analysis = labels, Status = ifelse(ready, "Potentially available", "Requirements not detected"), Requirements = requirements)
+      DT::formatStyle(DT::datatable(z, rownames = FALSE, options = list(dom = "t", paging = FALSE, scrollX = TRUE)),
+        "Status", color = DT::styleEqual(c("Potentially available", "Requirements not detected"), c("#246343", "#805500")))
     })
     shiny::observeEvent(input$run, {
       result(NULL); workbook(NULL); failure(NULL)
       p <- prepared()
-      if (inherits(p, "error")) { failure(conditionMessage(p)); return() }
+      if (inherits(p, "error")) { failure(conditionMessage(p)); shiny::updateTabsetPanel(session, "tabs", selected = "quality"); return() }
       tryCatch({
         shiny::withProgress(message = "Analyzing inventory", value = 0, {
           d <- p$records
