@@ -48,95 +48,99 @@
 </nav><div class="container template-home">
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
-<div class="page-header"><h1 id="nepinventory-020">NepInventory 0.2.0<a class="anchor" aria-label="anchor" href="#nepinventory-020"></a>
+<div class="page-header"><h1 id="nepinventory-">NepInventory <img src="inst/www/logo.png" align="right" width="170" alt="NepInventory logo"><a class="anchor" aria-label="anchor" href="#nepinventory-"></a>
 </h1></div>
-<p><code>NepInventory</code> is an R package for <strong>post-inventory assessment</strong> of forest inventory sampling intensity and statistical precision using already-calculated <strong>plot-level forest attributes</strong>.</p>
+<p><strong>NepInventory</strong> is an extensible R package for transparent and reproducible forest inventory analysis in Nepal. It brings field inventory records, ecological metrics, input validation, interactive exploration and standardized reporting into one analytical platform.</p>
 <div class="section level2">
-<h2 id="quick-start-with-csv-or-excel">Quick start with CSV or Excel<a class="anchor" aria-label="anchor" href="#quick-start-with-csv-or-excel"></a>
+<h2 id="forest-inventory-and-resource-assessment">Forest inventory and resource assessment<a class="anchor" aria-label="anchor" href="#forest-inventory-and-resource-assessment"></a>
 </h2>
-<p>The simplest workflow is to prepare one inventory file with one row per fixed plot. Include the inventory metadata as constant columns across plots:</p>
+<p>Module 1 provides an integrated workflow for:</p>
 <ul>
-<li><code>plot_id</code></li>
-<li><code>forest_area_ha</code></li>
-<li><code>plot_area_m2</code></li>
-<li>
-<code>design</code> (<code>srs</code> or <code>systematic</code>)</li>
-<li>one or more numeric plot-level forest attributes such as <code>density_ha</code>, <code>basal_area_ha</code>, <code>volume_ha</code>, and <code>biomass_ha</code>
-</li>
+<li>Species composition, density, frequency and importance value.</li>
+<li>Basal area, diameter structure and measured tree attributes.</li>
+<li>Species richness, Shannon diversity, Gini-Simpson diversity and Pielou evenness.</li>
+<li>Seedling and sapling density using category-specific sampling areas.</li>
 </ul>
-<p>Then run:</p>
+<p>The same analytical functions support R, the graphical interface and Excel reporting. Missing optional inputs are reported rather than silently replaced.</p>
+</div>
+<div class="section level2">
+<h2 id="package-modules">Package modules<a class="anchor" aria-label="anchor" href="#package-modules"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Module</th>
+<th>Development status</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1. Structure, Composition &amp; Diversity</td>
+<td>Implemented in development version</td>
+</tr>
+<tr>
+<td>2. Growing Stock &amp; Carbon</td>
+<td>Planned</td>
+</tr>
+<tr>
+<td>3. Inventory Adequacy &amp; Precision</td>
+<td>Existing R precision tools; integrated GUI planned</td>
+</tr>
+<tr>
+<td>4. Nepal Operational Plan</td>
+<td>Planned</td>
+</tr>
+<tr>
+<td>5. Environmental Gradients</td>
+<td>Planned</td>
+</tr>
+<tr>
+<td>6. Statistical Analysis</td>
+<td>Planned</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level2">
+<h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
+</h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">NepInventory</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/assess_inventory.html">assess_inventory</a></span><span class="op">(</span><span class="st">"inventory.csv"</span><span class="op">)</span></span>
-<span><span class="va">result</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"ayersant-sys/NepInventory"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"shiny"</span>, <span class="st">"bslib"</span>, <span class="st">"DT"</span>, <span class="st">"readxl"</span>, <span class="st">"openxlsx"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">NepInventory</span><span class="op">)</span></span>
+<span><span class="fu">launch_nepinventory</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>
+</h2>
+<ul>
+<li><a href="https://ayersant-sys.github.io/NepInventory/articles/module1-user-guide.html">Get started</a></li>
+<li><a href="https://ayersant-sys.github.io/NepInventory/articles/module1-scientific-methods.html">Methods &amp; Equations</a></li>
+<li><a href="https://ayersant-sys.github.io/NepInventory/articles/module1-faq.html">Help &amp; Troubleshooting</a></li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="existing-precision-assessment">Existing precision assessment<a class="anchor" aria-label="anchor" href="#existing-precision-assessment"></a>
+</h2>
+<p>The original plot-level precision workflow remains supported through <code><a href="reference/assess_inventory.html">assess_inventory()</a></code>. It evaluates sampling intensity and statistical precision separately, using SRS variance or an explicit SRS approximation for systematic inventories.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/assess_inventory.html">assess_inventory</a></span><span class="op">(</span><span class="st">"inventory.csv"</span><span class="op">)</span></span>
 <span><span class="va">result</span><span class="op">$</span><span class="va">summary</span></span>
 <span><span class="fu"><a href="reference/plot_precision_curve.html">plot_precision_curve</a></span><span class="op">(</span><span class="va">result</span>, <span class="st">"volume_ha"</span><span class="op">)</span></span></code></pre></div>
-<p>Excel files (<code>.xlsx</code> and <code>.xls</code>) are also supported:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/assess_inventory.html">assess_inventory</a></span><span class="op">(</span><span class="st">"inventory.xlsx"</span><span class="op">)</span></span></code></pre></div>
-<p>Excel input requires the optional <code>readxl</code> package. Install it with <code>install.packages("readxl")</code> if needed.</p>
-<p>The package automatically reads forest area, plot area, and sampling design from the file when those arguments are not supplied. The sampled area and sampling intensity are calculated from the number of plots and fixed plot area; sampling area does not need to be entered separately.</p>
+<p>This workflow requires one row per equal-area plot, unlike the long-form Module 1 input.</p>
 </div>
 <div class="section level2">
-<h2 id="example-input">Example input<a class="anchor" aria-label="anchor" href="#example-input"></a>
+<h2 id="developers">Developers<a class="anchor" aria-label="anchor" href="#developers"></a>
 </h2>
-<pre class="text"><code>plot_id,forest_area_ha,plot_area_m2,design,density_ha,basal_area_ha,volume_ha,biomass_ha
-P1,200,500,systematic,520,22,145,110
-P2,200,500,systematic,610,29,210,165
-P3,200,500,systematic,480,20,130,95
-P4,200,500,systematic,570,25,175,135</code></pre>
-<p>Each row represents one plot. <code>forest_area_ha</code>, <code>plot_area_m2</code>, and <code>design</code> should contain one constant value across the inventory file. When <code>variables = NULL</code>, the package automatically assesses the remaining numeric plot-level attributes.</p>
+<p>Santosh Ayer and Kishor Prasad Bhatta.</p>
 </div>
 <div class="section level2">
-<h2 id="standard-r-workflow">Standard R workflow<a class="anchor" aria-label="anchor" href="#standard-r-workflow"></a>
+<h2 id="licence">Licence<a class="anchor" aria-label="anchor" href="#licence"></a>
 </h2>
-<p>The core <code><a href="reference/assess_inventory.html">assess_inventory()</a></code> function also accepts an existing data frame and explicit arguments:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/assess_inventory.html">assess_inventory</a></span><span class="op">(</span></span>
-<span>  data <span class="op">=</span> <span class="va">plots</span>,</span>
-<span>  forest_area_ha <span class="op">=</span> <span class="fl">250</span>,</span>
-<span>  plot_area_m2 <span class="op">=</span> <span class="fl">500</span>,</span>
-<span>  variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"density_ha"</span>, <span class="st">"basal_area_ha"</span>, <span class="st">"volume_ha"</span>, <span class="st">"biomass_ha"</span><span class="op">)</span>,</span>
-<span>  confidence <span class="op">=</span> <span class="fl">0.95</span>,</span>
-<span>  precision_targets <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">15</span><span class="op">)</span>,</span>
-<span>  guideline_intensity_pct <span class="op">=</span> <span class="fl">0.5</span>,</span>
-<span>  design <span class="op">=</span> <span class="st">"systematic"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="main-outputs">Main outputs<a class="anchor" aria-label="anchor" href="#main-outputs"></a>
-</h2>
-<p>For every selected plot-level attribute, the package reports:</p>
-<ul>
-<li>number of usable plots;</li>
-<li>mean;</li>
-<li>standard deviation;</li>
-<li>coefficient of variation (%);</li>
-<li>standard error;</li>
-<li>confidence interval;</li>
-<li>relative sampling error (%);</li>
-<li>plots required for each requested precision target;</li>
-<li>additional plots required relative to the current inventory.</li>
-</ul>
-<p>The inventory-level section reports current sampled area, observed sampling intensity, the reference benchmark, the number of plots implied by that benchmark, and whether the benchmark is met. The attribute-level section also reports whether each requested statistical precision target is met.</p>
-<p>The package also provides a <strong>precision-versus-sample-size curve</strong>, showing how expected relative sampling error changes as the number of plots increases.</p>
-</div>
-<div class="section level2">
-<h2 id="important-interpretation">Important interpretation<a class="anchor" aria-label="anchor" href="#important-interpretation"></a>
-</h2>
-<p>The package answers a <strong>post-inventory</strong> question: given the variability among plots already measured, how precise are the current forest-attribute estimates, and approximately how many plots would be needed for alternative precision targets?</p>
-<p>Required plot counts assume the coefficient of variation observed in the current inventory remains representative. They are planning estimates, not guarantees. The default 0.5% sampling-intensity value represents the general Nepal Community Forest reference. Users should supply a different benchmark where another guideline category or inventory requirement applies.</p>
-</div>
-<div class="section level2">
-<h2 id="interpretation-principle">Interpretation principle<a class="anchor" aria-label="anchor" href="#interpretation-principle"></a>
-</h2>
-<p>Guideline-based sampling intensity and statistical precision are reported separately. Meeting the sampling-intensity reference does not guarantee that every forest attribute meets the selected 5%, 10%, or 15% relative-error target.</p>
-</div>
-<div class="section level2">
-<h2 id="scope">Scope<a class="anchor" aria-label="anchor" href="#scope"></a>
-</h2>
-<p>The current release focuses on equal-area fixed plots and SRS variance calculations. Systematic/fishnet inventories are assessed using the SRS variance formula as an explicit approximation. Nested plots, variable-area sampling, combined stratified estimators, and spatial variance models are not implemented yet.</p>
+<p>MIT.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="license">
