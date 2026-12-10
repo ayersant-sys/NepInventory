@@ -1,3 +1,5 @@
+library(NepInventory)
+
 if (requireNamespace("openxlsx", quietly = TRUE)) {
   demo <- data.frame(
     plot_id = rep(c("P1", "P2", "P3"), each = 4),
