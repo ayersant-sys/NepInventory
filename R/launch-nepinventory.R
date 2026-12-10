@@ -31,7 +31,9 @@ launch_nepinventory <- function(launch.browser = TRUE) {
           shiny::tabPanel("Results", shiny::verbatimTextOutput("status"),
             shiny::selectInput("sheet", "Result table", choices = NULL), DT::DTOutput("results")),
           shiny::tabPanel("Visual summary",
-            shiny::selectInput("chart", "Attribute", choices = c("Density", "Basal area", "Diameter structure")),
+            shiny::selectInput("chart", "Attribute", choices = c("Density", "Basal area", "Diameter structure", "Species composition", "Species density", "Species frequency", "Species basal area", "Species dominance", "Importance Value Index", "Species diameter structure", "Regeneration")),
+            shiny::selectInput("visual_category", "Display category", choices = c("All" = "")),
+            shiny::selectizeInput("visual_species", "Display species (optional)", choices = NULL, multiple = TRUE),
             shiny::plotOutput("visual", height = "420px"))
         ), width = 9
       )
@@ -95,6 +97,9 @@ launch_nepinventory <- function(launch.browser = TRUE) {
           f <- tempfile(fileext = ".xlsx")
           export_module1(r, f)
           workbook(f); result(r)
+          cats <- sort(unique(stats::na.omit(d$plant_category)))
+          shiny::updateSelectInput(session, "visual_category", choices = c("All" = "", cats), selected = "")
+          shiny::updateSelectizeInput(session, "visual_species", choices = sort(unique(stats::na.omit(d$species_name))), selected = character())
           shiny::updateSelectInput(session, "sheet", choices = openxlsx::getSheetNames(f), selected = "02_Forest_Summary")
           shiny::updateTabsetPanel(session, "tabs", selected = "Results")
         })
@@ -114,14 +119,37 @@ launch_nepinventory <- function(launch.browser = TRUE) {
     output$visual <- shiny::renderPlot({
       shiny::req(result())
       a <- result()$analyses
-      if (input$chart == "Density") { z <- a$density$result$total; field <- "mean_density_ha"; unit <- "Stems/ha" }
-      else if (input$chart == "Basal area") { z <- a$basal_area$result$total; field <- "mean_basal_area_ha"; unit <- "Basal area (m2/ha)" }
-      else { z <- a$stand_structure$dbh_class_analysis$total$summary; field <- "mean_density_ha"; unit <- "Stems/ha" }
+      spec <- switch(input$chart,
+        "Density" = list(a$density$result$total, "mean_density_ha", "Stems/ha"),
+        "Basal area" = list(a$basal_area$result$total, "mean_basal_area_ha", "Basal area (m2/ha)"),
+        "Diameter structure" = list(a$stand_structure$dbh_class_analysis$total$summary, "mean_density_ha", "Stems/ha"),
+        "Species composition" = list(a$composition$result, "relative_abundance_pct", "Relative abundance (%)"),
+        "Species density" = list(a$density$result$by_taxon, "mean_density_ha", "Stems/ha"),
+        "Species frequency" = list(a$frequency$result, "frequency_pct", "Frequency (%)"),
+        "Species basal area" = list(a$basal_area$result$by_taxon, "mean_basal_area_ha", "Basal area (m2/ha)"),
+        "Species dominance" = list(a$basal_area$result$by_taxon, "relative_dominance_pct", "Relative dominance (%)"),
+        "Importance Value Index" = list(a$ivi$result, "ivi", "IVI"),
+        "Species diameter structure" = list(a$stand_structure$dbh_class_analysis$by_species$summary, "mean_density_ha", "Stems/ha"),
+        "Regeneration" = list(a$regeneration$result$by_taxon, "mean_density_ha", "Stems/ha"))
+      z <- spec[[1]]; field <- spec[[2]]; unit <- spec[[3]]
       shiny::validate(shiny::need(is.data.frame(z) && nrow(z) && field %in% names(z), "This chart is unavailable."))
-      keys <- intersect(c(result()$settings$by, "plant_category", "dbh_class"), names(z))
+      if (nzchar(input$visual_category) && "plant_category" %in% names(z))
+        z <- z[which(z$plant_category == input$visual_category), , drop = FALSE]
+      if (length(input$visual_species) && "species_name" %in% names(z))
+        z <- z[which(z$species_name %in% input$visual_species), , drop = FALSE]
+      z <- z[is.finite(z[[field]]), , drop = FALSE]
+      shiny::validate(shiny::need(nrow(z) > 0, "No values for this selection."))
+      keys <- intersect(c(result()$settings$by, "plant_category", "species_name", "dbh_class"), names(z))
       labels <- if (length(keys)) apply(z[keys], 1, paste, collapse = " / ") else rep("Overall", nrow(z))
-      graphics::par(mar = c(10, 5, 2, 1))
-      graphics::barplot(z[[field]], names.arg = labels, las = 2, col = "#478362", ylab = unit, cex.names = 0.8)
+      if ("dbh_class" %in% names(z)) {
+        graphics::par(mar = c(10, 5, 2, 1))
+        graphics::barplot(z[[field]], names.arg = labels, las = 2, col = "#478362", ylab = unit, cex.names = 0.75)
+      } else {
+        ord <- order(z[[field]])
+        graphics::par(mar = c(5, 17, 2, 1))
+        graphics::barplot(z[[field]][ord], names.arg = labels[ord], horiz = TRUE, las = 1,
+                          col = "#478362", xlab = unit, cex.names = 0.8)
+      }
     })
     output$download_ui <- shiny::renderUI({
       if (!is.null(workbook())) shiny::downloadButton("download", "Download Excel results")
