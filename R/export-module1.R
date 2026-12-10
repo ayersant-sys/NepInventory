@@ -61,7 +61,7 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
     names(z) <- make.unique(mapped)
     openxlsx::addWorksheet(wb, sheet, gridLines = FALSE)
     openxlsx::writeData(wb, sheet, z, headerStyle = header, keepNA = FALSE,
-                        borders = "surrounding", borderColour = "#707070",
+                        borders = "all", borderColour = "#B0B0B0",
                         borderStyle = "thin")
     if ("Species" %in% names(z)) {
       total_rows <- which(!is.na(z$Species) & z$Species == "Overall") + 1L
