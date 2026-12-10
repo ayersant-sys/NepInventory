@@ -66,7 +66,11 @@ structure_analysis <- function(data, by = NULL, plant_category = NULL, dbh_width
   } else skipped["stand_structure"] <- "Requires dbh_cm and/or height_m."
 
   if (isTRUE(x$availability$analyses$regeneration)) {
-    run_component("regeneration", forest_regeneration(data, by = by, plant_category = plant_category))
+    regen_categories <- .regeneration_default_categories(x$records)
+    if (!is.null(plant_category)) regen_categories <- intersect(regen_categories, plant_category)
+    if (length(regen_categories))
+      run_component("regeneration", forest_regeneration(data, by = by, plant_category = regen_categories))
+    else skipped["regeneration"] <- "No recognized regeneration categories in the selected data."
   } else skipped["regeneration"] <- "Requires plant_category, species_name, positive counts and sample_plot_size_m2."
 
   tables <- .m1_collect_tables(out)
