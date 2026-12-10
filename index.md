@@ -1,4 +1,4 @@
-# NepInventory ![NepInventory logo](inst/www/logo.png)
+# NepInventory ![NepInventory logo](https://raw.githubusercontent.com/ayersant-sys/NepInventory/main/inst/www/logo.png)
 
 **NepInventory** is an extensible R package for transparent and
 reproducible forest inventory analysis in Nepal. It brings field
