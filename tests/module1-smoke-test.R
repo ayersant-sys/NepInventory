@@ -65,7 +65,7 @@ stopifnot(r$result$total$mean_density_ha > 0)
 # Master Module 1 runner should complete all supported components.
 a <- structure_analysis(m1)
 stopifnot(inherits(a, "forest_structure_analysis"))
-stopifnot(all(c("composition","density","frequency","basal_area","ivi","diversity","stand_structure","regeneration") %in% names(a$analyses)))
+stopifnot(all(c("composition","density","frequency","basal_area","ivi","diversity","stand_structure") %in% names(a$analyses)))
 
 # Generic group_* columns can be used without hard-coded meanings.
 g <- forest_density(m1, by = "group_elevation")
@@ -76,3 +76,5 @@ fg <- forest_composition(m1, taxon = "genus")
 ff <- forest_composition(m1, taxon = "family")
 stopifnot("genus" %in% names(fg$result))
 stopifnot("family" %in% names(ff$result))
+
+stopifnot(!"regeneration" %in% names(a$analyses))
