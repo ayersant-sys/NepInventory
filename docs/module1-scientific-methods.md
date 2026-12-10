@@ -34,7 +34,7 @@ Mean density Dbar_i = sum_j D_ij / n; Dbar = sum_j D_j / n.
 
 RD_i = 100 Dbar_i / sum_i Dbar_i.
 
-Units are stems/ha. Taxa absent from a sampled plot contribute zero. Relative density is undefined when the denominator is zero. Under complete equal-area sampling, RA and RD coincide. They need not coincide if support differs. Density currently excludes records missing count or area; users must ensure complete sampling support before interpretation. Within-plot inconsistent areas are rejected, but density does not itself enforce equal areas across all plots. Unequal-area or probability-weighted population estimation is outside the intended scope.
+Units are stems/ha. Taxa absent from a sampled plot contribute zero. Relative density is undefined when the denominator is zero. Under complete equal-area sampling, RA and RD coincide. They need not coincide if support differs. Density rejects missing sampled area in selected records, including empty plots, and requires constant sampled area across plots within each vegetation category. Supplied counts must be complete nonnegative integers. Unequal-area or probability-weighted population estimation is outside the intended scope.
 
 ### 3.3 Frequency
 
@@ -66,7 +66,7 @@ Function: `forest_ivi()`.
 
 IVI_i = RD_i + RF_i + RDo_i.
 
-The index ranges from 0 to 300, and complete taxon values sum to 300 within a group and category. It is undefined when any component is unavailable. The original importance-value method of Curtis and McIntosh (1951) used random-pair sampling; NepInventory adapts it to fixed-plot occupancy and basal-area dominance. IVI is a composite structural descriptor, not a direct measure of conservation value, ecological function or regeneration success.
+The index ranges from 0 to 300, and complete taxon values sum to 300 within a group and category. It is undefined when any component is unavailable. The importance-value framework follows Curtis and McIntosh (1951); NepInventory uses fixed-plot occupancy and basal-area dominance. IVI is a composite structural descriptor, not a direct measure of conservation value, ecological function or regeneration success.
 
 ## 5. Diversity
 
@@ -97,7 +97,7 @@ Diameter classes default to 10 cm widths starting at zero. Custom breaks can be 
 
 Function: `forest_regeneration()`.
 
-The same density equations are applied to seedling and sapling sampling units, using their own sampled areas. Default recognized labels include seedling(s), sapling(s), regeneration, regen and seedling/sapling variants, matched without case sensitivity. Explicit category selection overrides these defaults; selecting a mature-tree category explicitly can therefore produce a density summary under this function. Users must supply ecologically appropriate categories. No universal DBH threshold, regeneration adequacy classification or recruitment rate is inferred from a single inventory.
+The same density equations are applied to seedling and sapling sampling units, using their own sampled areas. Default recognized labels include seedling(s), sapling(s), regeneration, regen and seedling/sapling variants, matched without case sensitivity. In the standalone regeneration function, explicit category selection overrides these defaults; the master runner instead restricts regeneration to recognized labels within the selected categories. selecting a mature-tree category explicitly can therefore produce a density summary under this function. Users must supply ecologically appropriate categories. No universal DBH threshold, regeneration adequacy classification or recruitment rate is inferred from a single inventory.
 
 ## 8. Descriptive statistics
 
@@ -148,7 +148,7 @@ r$analyses$diversity$pooled
 
 ## 10. Verification and limitations
 
-The repository includes a fixed simulated inventory and base R benchmark tests in tests/module1-benchmark.R. These independently calculate selected metrics from the fixture, including grouped summaries. Passing tests support numerical correctness for those scenarios, not universal validity. Data entry, taxonomic identification, representativeness, missingness and sampling design remain user responsibilities. The master runner skips unsupported or failed components with reasons; inspect these before interpreting or exporting results. Missing grouping values may be dropped by grouped calculations; supply complete group labels. Numeric input coercion and count validation warrant further edge-case testing. The GUI readiness checks are preliminary, not a guarantee of data quality.
+The repository includes a fixed simulated inventory and base R benchmark tests in tests/module1-benchmark.R. These independently calculate selected metrics from the fixture, including grouped summaries. Passing tests support numerical correctness for those scenarios, not universal validity. Data entry, taxonomic identification, representativeness, missingness and sampling design remain user responsibilities. The master runner skips unsupported or failed components with reasons; inspect these before interpreting or exporting results. Selected grouping columns must have complete nonblank labels. Supplied numeric fields reject malformed or nonfinite values; supplied counts reject missing, negative and fractional values. The additional tests/module1-invalid-input.R checks input rejection and adaptive skipping. Both test suites passed the reported local package check. The GUI readiness checks are preliminary, not a guarantee of data quality.
 
 ## 11. References
 
