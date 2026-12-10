@@ -1,0 +1,139 @@
+#' Launch the NepInventory graphical interface
+#' @param launch.browser Open the application in a browser.
+#' @return Invisibly, the Shiny application result.
+#' @export
+launch_nepinventory <- function(launch.browser = TRUE) {
+  for (pkg in c("shiny", "bslib", "DT", "openxlsx")) {
+    if (!requireNamespace(pkg, quietly = TRUE))
+      stop("Install the optional package: ", pkg, call. = FALSE)
+  }
+  ui <- shiny::fluidPage(
+    theme = bslib::bs_theme(version = 5, primary = "#246343"),
+    shiny::titlePanel("NepInventory"),
+    shiny::p("Forest inventory analysis | Module 1: Structure, Composition and Diversity"),
+    shiny::sidebarLayout(
+      shiny::sidebarPanel(
+        shiny::fileInput("inventory", "Upload inventory", accept = c(".csv", ".xlsx", ".xls")),
+        shiny::downloadButton("template", "Download CSV template"),
+        shiny::hr(),
+        shiny::selectizeInput("groups", "Grouping variables", choices = NULL, multiple = TRUE),
+        shiny::selectInput("category", "Vegetation category", choices = c("All categories" = "")),
+        shiny::numericInput("width", "DBH class width (cm)", value = 10, min = 1),
+        shiny::actionButton("run", "Run analysis", class = "btn-primary"),
+        shiny::hr(),
+        shiny::uiOutput("download_ui"),
+        width = 3
+      ),
+      shiny::mainPanel(
+        shiny::tabsetPanel(id = "tabs",
+          shiny::tabPanel("Data input", shiny::h4("Inventory preview"), DT::DTOutput("preview")),
+          shiny::tabPanel("Validation", shiny::verbatimTextOutput("validation"), DT::DTOutput("availability")),
+          shiny::tabPanel("Results", shiny::verbatimTextOutput("status"),
+            shiny::selectInput("sheet", "Result table", choices = NULL), DT::DTOutput("results")),
+          shiny::tabPanel("Visual summary",
+            shiny::selectInput("chart", "Attribute", choices = c("Density", "Basal area", "Diameter structure")),
+            shiny::plotOutput("visual", height = "420px"))
+        ), width = 9
+      )
+    )
+  )
+  server <- function(input, output, session) {
+    result <- shiny::reactiveVal(NULL)
+    workbook <- shiny::reactiveVal(NULL)
+    failure <- shiny::reactiveVal(NULL)
+    raw <- shiny::reactive({
+      shiny::req(input$inventory)
+      ext <- tolower(tools::file_ext(input$inventory$name))
+      path <- input$inventory$datapath
+      if (ext == "csv") return(utils::read.csv(path, stringsAsFactors = FALSE, check.names = FALSE))
+      if (!ext %in% c("xlsx", "xls")) stop("Upload a CSV or Excel file.")
+      if (!requireNamespace("readxl", quietly = TRUE)) stop("Install readxl to import Excel files.")
+      as.data.frame(readxl::read_excel(path))
+    })
+    prepared <- shiny::reactive(tryCatch(.prepare_longform_inventory(raw()), error = function(e) e))
+    shiny::observeEvent(input$inventory, {
+      result(NULL); workbook(NULL); failure(NULL)
+      p <- prepared()
+      if (inherits(p, "error")) {
+        shiny::updateSelectizeInput(session, "groups", choices = character(), selected = character())
+        shiny::updateSelectInput(session, "category", choices = c("All categories" = ""))
+      } else {
+        shiny::updateSelectizeInput(session, "groups", choices = p$group_columns, selected = character())
+        cats <- sort(unique(stats::na.omit(p$records$plant_category)))
+        shiny::updateSelectInput(session, "category", choices = c("All categories" = "", cats), selected = "")
+      }
+    })
+    output$preview <- DT::renderDT({
+      DT::datatable(raw(), options = list(scrollX = TRUE, pageLength = 10), rownames = FALSE)
+    })
+    output$validation <- shiny::renderText({
+      shiny::req(input$inventory)
+      p <- prepared()
+      if (inherits(p, "error")) return(paste("Validation failed:", conditionMessage(p)))
+      paste("Input accepted by core validation.",
+            nrow(p$records), "records;", nrow(p$plots), "plots.",
+            "Availability is preliminary; individual analyses may still be skipped.")
+    })
+    output$availability <- DT::renderDT({
+      shiny::req(input$inventory)
+      p <- prepared()
+      shiny::validate(shiny::need(!inherits(p, "error"), "Correct input errors first."))
+      a <- p$availability$analyses
+      DT::datatable(data.frame(Analysis = names(a), Available = unlist(a)),
+                    rownames = FALSE, options = list(dom = "t", paging = FALSE))
+    })
+    shiny::observeEvent(input$run, {
+      result(NULL); workbook(NULL); failure(NULL)
+      p <- prepared()
+      if (inherits(p, "error")) { failure(conditionMessage(p)); return() }
+      tryCatch({
+        shiny::withProgress(message = "Analyzing inventory", value = 0, {
+          d <- p$records
+          if (nzchar(input$category)) d <- d[!is.na(d$plant_category) & d$plant_category == input$category, , drop = FALSE]
+          r <- structure_analysis(d, by = input$groups, dbh_width = input$width)
+          shiny::incProgress(0.6)
+          f <- tempfile(fileext = ".xlsx")
+          export_module1(r, f)
+          workbook(f); result(r)
+          shiny::updateSelectInput(session, "sheet", choices = openxlsx::getSheetNames(f), selected = "02_Forest_Summary")
+          shiny::updateTabsetPanel(session, "tabs", selected = "Results")
+        })
+      }, error = function(e) { failure(conditionMessage(e)); shiny::updateTabsetPanel(session, "tabs", selected = "Results") })
+    })
+    output$status <- shiny::renderText({
+      if (!is.null(failure())) return(paste("Analysis failed:", failure()))
+      r <- result()
+      if (is.null(r)) return("Upload an inventory and run analysis.")
+      paste(utils::capture.output(print(r)), collapse = "\n")
+    })
+    output$results <- DT::renderDT({
+      shiny::req(workbook(), input$sheet)
+      DT::datatable(openxlsx::read.xlsx(workbook(), sheet = input$sheet, check.names = FALSE),
+                    rownames = FALSE, options = list(scrollX = TRUE, pageLength = 15))
+    })
+    output$visual <- shiny::renderPlot({
+      shiny::req(result())
+      a <- result()$analyses
+      if (input$chart == "Density") { z <- a$density$result$total; field <- "mean_density_ha"; unit <- "Stems/ha" }
+      else if (input$chart == "Basal area") { z <- a$basal_area$result$total; field <- "mean_basal_area_ha"; unit <- "Basal area (m2/ha)" }
+      else { z <- a$stand_structure$dbh_class_analysis$total$summary; field <- "mean_density_ha"; unit <- "Stems/ha" }
+      shiny::validate(shiny::need(is.data.frame(z) && nrow(z) && field %in% names(z), "This chart is unavailable."))
+      keys <- intersect(c(result()$settings$by, "plant_category", "dbh_class"), names(z))
+      labels <- if (length(keys)) apply(z[keys], 1, paste, collapse = " / ") else rep("Overall", nrow(z))
+      graphics::par(mar = c(10, 5, 2, 1))
+      graphics::barplot(z[[field]], names.arg = labels, las = 2, col = "#478362", ylab = unit, cex.names = 0.8)
+    })
+    output$download_ui <- shiny::renderUI({
+      if (!is.null(workbook())) shiny::downloadButton("download", "Download Excel results")
+    })
+    output$download <- shiny::downloadHandler(filename = function() "NepInventory_Module1.xlsx",
+      content = function(file) { shiny::req(workbook()); if (!file.copy(workbook(), file, overwrite = TRUE)) stop("Download failed.") })
+    output$template <- shiny::downloadHandler(filename = function() "NepInventory_template.csv",
+      content = function(file) utils::write.csv(data.frame(plot_id = c("P1","P1","P2"),
+        species_name = c("Shorea robusta","Shorea robusta",NA), plant_category = c("Tree","Seedling","Tree"),
+        count = c(1,12,0), sample_plot_size_m2 = c(500,25,500),
+        dbh_cm = c(25,NA,NA), height_m = c(15,NA,NA)), file, row.names = FALSE, na = ""))
+    session$onSessionEnded(function() { if (!is.null(workbook())) unlink(workbook()) })
+  }
+  shiny::runApp(shiny::shinyApp(ui, server), launch.browser = launch.browser)
+}
