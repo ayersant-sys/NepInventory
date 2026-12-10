@@ -73,7 +73,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
       shiny::tabPanel("Home", value = "home",
         shiny::div(class = "ni-welcome", shiny::h2("Welcome to NepInventory"),
           shiny::p("Select an available module to analyze your standardized forest inventory.")),
-        shiny::div(class = "ni-workflow", lapply(seq_along(c("Upload inventory", "Validate data", "Analyze", "Explore results", "Export tables")), function(i) shiny::tags$span(shiny::icon(c("file-excel", "check-circle", "calculator", "chart-bar", "download")[i]), " ", c("Upload inventory", "Validate data", "Analyze", "Explore results", "Export tables")[i]))),
+        shiny::div(class = "ni-workflow", lapply(seq_along(c("Upload inventory", "Check data quality", "Analyze", "Explore results", "Export tables")), function(i) shiny::tags$span(shiny::icon(c("file-excel", "check-circle", "calculator", "chart-bar", "download")[i]), " ", c("Upload inventory", "Check data quality", "Analyze", "Explore results", "Export tables")[i]))),
         shiny::fluidRow(
           module_card(1, "Structure, Composition & Diversity", "Species composition, density, basal area, diversity, diameter structure and regeneration.", TRUE),
           module_card(2, "Growing Stock & Carbon", "Tree volume, biomass and carbon estimation."),
