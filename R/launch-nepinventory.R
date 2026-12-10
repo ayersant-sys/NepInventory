@@ -82,7 +82,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
           module_card(4, "Nepal Operational Plan", "Inventory summaries for forest management planning."),
           module_card(5, "Environmental Gradients", "Relationships between forest attributes and environmental variables."),
           module_card(6, "Statistical Analysis", "Guided statistical comparisons and modelling."))),
-      shiny::tabPanel("Module 1: Forest structure", value = "module1",
+      shiny::tabPanel("Module 1: Structure, Composition & Diversity", value = "module1",
     shiny::sidebarLayout(
       shiny::sidebarPanel(
         shiny::div(class = "ni-step", "01 / Inventory input"),
