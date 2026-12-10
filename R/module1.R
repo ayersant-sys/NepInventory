@@ -302,7 +302,8 @@ forest_diversity <- function(data, by = NULL, taxon = "species_name", plant_cate
 #' @param by Optional grouping columns.
 #' @param plant_category Optional plant-category filter.
 #' @param dbh_breaks Optional numeric DBH class boundaries. When omitted,
-#'   approximately 5-cm classes are generated from the observed range.
+#'   classes are generated from zero using dbh_width.
+#' @param dbh_width Positive class width in cm (default 10), used when dbh_breaks is omitted.
 #' @return An object of class `forest_structure_result`.
 #' @export
 forest_structure <- function(data, by = NULL, plant_category = NULL, dbh_breaks = NULL, dbh_width = 10) {
