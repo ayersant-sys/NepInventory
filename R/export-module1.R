@@ -14,6 +14,7 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
                                  valign = "center", halign = "center")
   decimal <- openxlsx::createStyle(numFmt = "0.00")
   integer <- openxlsx::createStyle(numFmt = "0")
+  fine <- openxlsx::createStyle(numFmt = "0.0000")
   add <- function(sheet, z) {
     if (!is.data.frame(z) || !nrow(z) || !ncol(z)) return(invisible(NULL))
     z <- z[, !names(z) %in% c(".plot_key", ".plant_category"), drop = FALSE]
@@ -45,10 +46,10 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
       median_dbh_cm = "Median DBH (cm)", qmd_cm = "QMD (cm)",
       mean_height_m = "Mean Height (m)", min_height_m = "Min Height (m)",
       max_height_m = "Max Height (m)")
-    if (sheet %in% c("06_Density", "15_Regeneration")) {
+    if (sheet %in% c("04_Species_Density", "09_Regeneration")) {
       labels["sd_density_ha"] <- "SD"; labels["se_density_ha"] <- "SE"
     }
-    if (sheet == "08_Basal_Area") {
+    if (sheet == "05_Species_Basal_Area") {
       labels["sd_basal_area_ha"] <- "SD"; labels["se_basal_area_ha"] <- "SE"
     }
     ids <- intersect(c("boundary_id", "plot_id", "tree_id", x$settings$by,
@@ -75,6 +76,7 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
     for (j in which(vapply(z, is.numeric, logical(1)))) {
       v <- z[[j]]
       st <- if (original[j] %in% c("count", "n_plots", "n_records", "n_sampled_plots", "n_present_plots", "n_stems_dbh", "n_stems_height", "abundance", "richness")) integer else decimal
+      if (grepl("basal_area_m2|^ba_m2", original[j])) st <- fine
       openxlsx::addStyle(wb, sheet, st, rows = seq_len(nrow(z)) + 1L,
                          cols = j, gridExpand = TRUE, stack = TRUE)
     }
@@ -111,22 +113,78 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
   openxlsx::addStyle(wb, "01_Description", openxlsx::createStyle(wrapText = TRUE),
                      rows = seq_len(nrow(methods)) + 1L, cols = 2, stack = TRUE)
   openxlsx::setRowHeights(wb, "01_Description", seq_len(nrow(methods)) + 1L, heights = 32)
-  add("02_Tree_Level", a$basal_area$tree_data)
-  add("03_Plot_Density", a$density$plot_data$total)
-  add("04_Plot_Basal_Area", a$basal_area$plot_data$total)
-  add("05_Composition", combine(a$composition$result))
-  add("06_Density", combine(a$density$result))
-  add("07_Frequency", combine(a$frequency$result))
-  add("08_Basal_Area", combine(a$basal_area$result))
-  ivi <- a$ivi$result
-  if (is.data.frame(ivi) && "ivi" %in% names(ivi)) ivi <- ivi[!is.na(ivi$ivi), , drop = FALSE]
-  add("09_IVI", ivi)
-  add("10_Diversity", a$diversity$result)
-  add("11_Plot_Diversity", a$diversity$plot_data)
-  add("12_Stand_Structure", a$stand_structure$result)
-  add("13_DBH_Classes", a$stand_structure$dbh_class_analysis$total$summary)
-  add("14_DBH_Species", a$stand_structure$dbh_class_analysis$by_species$summary)
-  add("15_Regeneration", combine(a$regeneration$result))
+  # Join only on explicit identifiers; never on shared measurements.
+  join <- function(left, right, keys, fields = NULL) {
+    if (!is.data.frame(right) || !nrow(right)) return(left)
+    if (!is.null(fields)) right <- right[, intersect(c(keys, fields), names(right)), drop = FALSE]
+    if (!is.data.frame(left) || !nrow(left)) return(right)
+    if (!length(keys) || !all(keys %in% names(left)) || !all(keys %in% names(right)))
+      stop("Cannot consolidate tables: incompatible identifiers.", call. = FALSE)
+    if (anyDuplicated(left[keys]) || anyDuplicated(right[keys]))
+      stop("Cannot consolidate tables: duplicate identifiers.", call. = FALSE)
+    right <- right[, c(keys, setdiff(names(right), names(left))), drop = FALSE]
+    merge(left, right, by = keys, all = TRUE, sort = FALSE)
+  }
+  groups <- x$settings$by
+  category <- if (any(vapply(list(a$density$result$total, a$composition$result,
+                                  a$diversity$result, a$stand_structure$result),
+                             function(z) "plant_category" %in% names(z), logical(1))))
+    "plant_category" else character()
+  keys <- c(groups, category)
+  forest <- NULL
+  forest_rows <- function(z, field, attribute, unit, basis, sd = NULL, se = NULL, cv = NULL, n = NULL) {
+    if (!is.data.frame(z) || !field %in% names(z)) return(NULL)
+    get <- function(nm) if (length(nm) && nm %in% names(z)) z[[nm]] else rep(NA_real_, nrow(z))
+    out <- z[, intersect(keys, names(z)), drop = FALSE]
+    out$Attribute <- attribute; out$Unit <- unit; out$Basis <- basis
+    out$N <- get(n); out$Estimate <- get(field); out$SD <- get(sd)
+    out$SE <- get(se); out$CV_pct <- get(cv)
+    out[is.finite(out$Estimate), , drop = FALSE]
+  }
+  d <- a$density$result$total; b <- a$basal_area$result$total
+  s <- a$stand_structure$result; v <- a$diversity$result
+  rows <- list(
+    forest_rows(d, "mean_density_ha", "Density", "stems/ha", "Plots", "sd_density_ha", "se_density_ha", "cv_pct", "n_plots"),
+    forest_rows(b, "mean_basal_area_ha", "Basal area", "m²/ha", "Plots", "sd_basal_area_ha", "se_basal_area_ha", "cv_pct", "n_plots"),
+    forest_rows(s, "mean_dbh_cm", "Mean DBH", "cm", "Pooled stems", n = "n_stems_dbh"),
+    forest_rows(s, "qmd_cm", "QMD", "cm", "Pooled stems", n = "n_stems_dbh"),
+    forest_rows(s, "mean_height_m", "Mean height", "m", "Pooled stems", n = "n_stems_height"))
+  for (metric in c("richness", "shannon", "simpson", "pielou")) {
+    rows[[length(rows) + 1L]] <- forest_rows(v, paste0("mean_", metric),
+      tools::toTitleCase(metric), if (metric == "richness") "species/plot" else "index",
+      "Plots", paste0("sd_", metric))
+  }
+  rows <- Filter(function(z) is.data.frame(z) && nrow(z), rows)
+  if (length(rows)) {
+    cols <- unique(unlist(lapply(rows, names)))
+    rows <- lapply(rows, function(z) {
+      for (nm in setdiff(cols, names(z))) z[[nm]] <- NA
+      z[cols]
+    })
+    forest <- do.call(rbind, rows)
+  }
+  add("02_Forest_Summary", forest)
+  sk <- c(keys, "species_name")
+  species <- NULL
+  species <- join(species, a$composition$result, sk, c("abundance", "relative_abundance_pct"))
+  species <- join(species, a$density$result$by_taxon, sk, c("mean_density_ha", "relative_density_pct"))
+  species <- join(species, a$frequency$result, sk, c("frequency_pct", "relative_frequency_pct"))
+  species <- join(species, a$basal_area$result$by_taxon, sk, c("mean_basal_area_ha", "relative_dominance_pct"))
+  species <- join(species, a$ivi$result, sk, "ivi")
+  add("03_Species_Composition", species)
+  add("04_Species_Density", combine(a$density$result))
+  add("05_Species_Basal_Area", combine(a$basal_area$result))
+  add("06_Diversity", v)
+  add("07_Diameter_Structure", a$stand_structure$dbh_class_analysis$total$summary)
+  add("08_Species_Diameter", a$stand_structure$dbh_class_analysis$by_species$summary)
+  add("09_Regeneration", combine(a$regeneration$result))
+  pk <- c(".plot_key", keys)
+  plots <- NULL
+  plots <- join(plots, a$density$plot_data$total, pk)
+  plots <- join(plots, a$basal_area$plot_data$total, pk)
+  plots <- join(plots, a$diversity$plot_data, pk)
+  add("10_Plot_Level", plots)
+  add("11_Tree_Level", a$basal_area$tree_data)
   openxlsx::saveWorkbook(wb, file, overwrite = overwrite)
   invisible(normalizePath(file, winslash = "/", mustWork = TRUE))
 }
