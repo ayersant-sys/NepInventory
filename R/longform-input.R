@@ -49,17 +49,21 @@
     records[[field]] <- x
   }
 
+  parse_numeric <- function(v, field) {
+    raw <- trimws(as.character(v))
+    missing <- is.na(raw) | !nzchar(raw)
+    value <- suppressWarnings(as.numeric(raw))
+    if (any(!missing & !is.finite(value)))
+      stop(sprintf("`%s` contains invalid numeric values.", field), call. = FALSE)
+    value[missing] <- NA_real_
+    value
+  }
   if (!"count" %in% names(records)) {
     records$count <- 1
   } else {
-    count <- suppressWarnings(as.numeric(records$count))
-    observed_record <- rep(FALSE, nrow(records))
-    if ("species_name" %in% names(records)) observed_record <- observed_record | !is.na(records$species_name)
-    if ("tree_id" %in% names(records)) observed_record <- observed_record | !is.na(records$tree_id)
-    count[is.na(count) & observed_record] <- 1
-    if (any(!is.na(count) & (!is.finite(count) | count < 0))) {
-      stop("`count` must contain non-negative numeric values when supplied.", call. = FALSE)
-    }
+    count <- parse_numeric(records$count, "count")
+    if (anyNA(count) || any(count < 0 | count != floor(count)))
+      stop("`count` must contain non-negative integers without missing values when supplied.", call. = FALSE)
     records$count <- count
   }
 
@@ -74,7 +78,7 @@
   }
 
   if ("sample_plot_size_m2" %in% names(records)) {
-    support <- suppressWarnings(as.numeric(records$sample_plot_size_m2))
+    support <- parse_numeric(records$sample_plot_size_m2, "sample_plot_size_m2")
     bad <- !is.na(support) & (!is.finite(support) | support <= 0)
     if (any(bad)) {
       stop("`sample_plot_size_m2` must be positive when supplied.", call. = FALSE)
@@ -88,7 +92,7 @@
     names(records)
   )
   for (field in numeric_optional) {
-    x <- suppressWarnings(as.numeric(records[[field]]))
+    x <- parse_numeric(records[[field]], field)
     if (field == "boundary_area_ha") {
       bad <- !is.na(x) & (!is.finite(x) | x <= 0)
       if (any(bad)) stop("`boundary_area_ha` must be positive when supplied.", call. = FALSE)
