@@ -50,7 +50,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
       .ni-module h4 { font-size: 21px; font-weight: 650; }
       .ni-planned { color: #52665b; font-size: 15px; }
       .ni-welcome { padding: 22px 0; max-width: 1000px; }
-      .ni-version { margin-left: auto; white-space: nowrap; }
+      .ni-version { margin-left: auto; text-align: right; } .ni-version strong, .ni-version small, .ni-version a { display: block; margin: 4px 0; } .ni-version a { color: #dcebe2; } .ni-header { min-height: 145px; } .ni-logo { width: 120px; } @media(max-width: 700px) { .ni-version { display: none; } }
       .ni-footer { border-top: 1px solid #cbdad0; padding: 18px 8px; margin-top: 24px; color: #52665b; font-size: 15px; }
       .well { padding: 14px 18px; }
       .well .ni-step { margin: 6px 0; }
@@ -62,9 +62,13 @@ launch_nepinventory <- function(launch.browser = TRUE) {
     shiny::div(class = "ni-header",
       if (has_logo) shiny::tags$img(src = "nepinventory-assets/logo.png", class = "ni-logo", alt = "NepInventory logo"),
       shiny::div(shiny::h1("NepInventory"),
-        shiny::p("Forest inventory analysis in Nepal"),
-        shiny::tags$small("Tools for forest inventory analysis")),
-      shiny::div(class = "ni-version", paste("v", utils::packageVersion("NepInventory"), sep = ""))),
+        shiny::p("Forest Inventory and Resource Assessment"),
+        shiny::tags$small("Field data | Forest structure | Sustainable management")),
+      shiny::div(class = "ni-version",
+        shiny::tags$strong("Forestry analytics for Nepal"),
+        shiny::tags$small(paste("R package | Version", utils::packageVersion("NepInventory"))),
+        shiny::tags$a(href = "https://github.com/ayersant-sys/NepInventory", target = "_blank",
+          rel = "noopener noreferrer", "GitHub repository"))),
     shiny::tabsetPanel(id = "main_navigation",
       shiny::tabPanel("Home", value = "home",
         shiny::div(class = "ni-welcome", shiny::h2("Welcome to NepInventory"),
