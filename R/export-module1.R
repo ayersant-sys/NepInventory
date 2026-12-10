@@ -119,6 +119,16 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
       "Richness = number of taxa; Shannon = -sum(p x ln(p)); Simpson = 1 - sum(p^2); Pielou = Shannon / ln(richness), defined for richness > 1.",
       "Empty plots have zero richness, Shannon and Simpson by convention; DBH, height and evenness are undefined. SE uses the number of finite plot observations; CV is undefined at zero mean.",
       "Pooled diversity uses summed observed counts within each group and category, not the mean of plot indices.")))
+  methods <- rbind(methods, data.frame(
+    Topic = c("Composition", "Frequency", "Importance value", "References: mensuration",
+              "References: vegetation", "References: diversity", "References: sampling"),
+    Method = c("Relative abundance = species count / total count x 100, within category and group.",
+      "Frequency = occupied plots / sampled plots x 100; relative frequency = species frequency / sum of species frequencies x 100.",
+      "IVI = relative density + relative frequency + relative dominance; maximum 300. Undefined if a component is unavailable.",
+      "Avery, T. E. and Burkhart, H. E. (2002). Forest Measurements. 5th ed. McGraw-Hill.",
+      "Kent, M. (2012). Vegetation Description and Data Analysis: A Practical Approach. 2nd ed. Wiley-Blackwell.",
+      "Magurran, A. E. (2004). Measuring Biological Diversity. Blackwell Publishing.",
+      "Cochran, W. G. (1977). Sampling Techniques. 3rd ed. Wiley.")))
   add("01_Description", methods)
   openxlsx::setColWidths(wb, "01_Description", 2, widths = 100)
   openxlsx::addStyle(wb, "01_Description", openxlsx::createStyle(wrapText = TRUE),
