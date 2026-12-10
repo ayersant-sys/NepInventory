@@ -10,6 +10,13 @@ launch_nepinventory <- function(launch.browser = TRUE) {
   logo_dir <- system.file("www", package = "NepInventory")
   has_logo <- nzchar(logo_dir) && file.exists(file.path(logo_dir, "logo.png"))
   if (has_logo) shiny::addResourcePath("nepinventory-assets", logo_dir)
+  module_card <- function(number, name, description, available = FALSE) {
+    shiny::column(4, shiny::div(class = "ni-module",
+      shiny::div(class = "ni-step", paste("Module", number)),
+      shiny::h4(name), shiny::p(description),
+      if (available) shiny::actionButton("open_module1", "Open module", class = "btn-primary")
+      else shiny::tags$span(class = "ni-planned", "Planned")))
+  }
   ui <- shiny::fluidPage(
     theme = bslib::bs_theme(version = 5, primary = "#246343"),
     shiny::tags$head(shiny::tags$style(shiny::HTML("
@@ -38,7 +45,17 @@ launch_nepinventory <- function(launch.browser = TRUE) {
       table.dataTable thead th { background: #e7efe9; color: #173f30; }
       .ni-chart-controls { background: #eef3ef; padding: 16px; border-radius: 8px; margin-bottom: 20px; }
       .ni-chart-controls .shiny-input-container { width: 100%; }
-      #run { padding: 12px; }
+      #run { padding: 10px; }
+      .ni-module { background: white; border: 1px solid #dce5df; border-radius: 10px; padding: 22px; margin-bottom: 18px; min-height: 235px; box-shadow: 0 3px 12px #173f3010; }
+      .ni-module h4 { font-size: 21px; font-weight: 650; }
+      .ni-planned { color: #52665b; font-size: 15px; }
+      .ni-welcome { padding: 22px 0; max-width: 1000px; }
+      .ni-version { margin-left: auto; white-space: nowrap; }
+      .ni-footer { border-top: 1px solid #cbdad0; padding: 18px 8px; margin-top: 24px; color: #52665b; font-size: 15px; }
+      .well { padding: 14px 18px; }
+      .well .ni-step { margin: 6px 0; }
+      .well .form-group { margin-bottom: 10px; }
+      .well hr { margin: 10px 0; }
       @media(max-width: 700px) { .ni-logo { width: 72px; } .ni-header h1 { font-size: 28px; } }
 
     "))),
@@ -46,7 +63,22 @@ launch_nepinventory <- function(launch.browser = TRUE) {
       if (has_logo) shiny::tags$img(src = "nepinventory-assets/logo.png", class = "ni-logo", alt = "NepInventory logo"),
       shiny::div(shiny::h1("NepInventory"),
         shiny::p("Forest inventory analysis in Nepal"),
-        shiny::tags$small("Module 1 | Forest structure, composition and diversity"))),
+        shiny::tags$small("Tools for forest inventory analysis")),
+      shiny::div(class = "ni-version", paste("v", utils::packageVersion("NepInventory"), sep = ""))),
+    shiny::tabsetPanel(id = "main_navigation",
+      shiny::tabPanel("Home", value = "home",
+        shiny::div(class = "ni-welcome", shiny::h2("Welcome to NepInventory"),
+          shiny::p("Analyze forest inventory data using a standardized input sheet. Upload your field records, select an analysis module, explore results and export scientific tables."),
+          shiny::p("Start with Module 1. Additional modules will become available as development progresses.")),
+        shiny::fluidRow(
+          module_card(1, "Structure, Composition & Diversity", "Species composition, density, basal area, diversity, diameter structure and regeneration.", TRUE),
+          module_card(2, "Growing Stock & Carbon", "Tree volume, biomass and carbon estimation."),
+          module_card(3, "Inventory Adequacy & Precision", "Sampling intensity, statistical precision and sample size.")),
+        shiny::fluidRow(
+          module_card(4, "Nepal Operational Plan", "Inventory summaries for forest management planning."),
+          module_card(5, "Environmental Gradients", "Relationships between forest attributes and environmental variables."),
+          module_card(6, "Statistical Analysis", "Guided statistical comparisons and modelling."))),
+      shiny::tabPanel("Module 1", value = "module1",
     shiny::sidebarLayout(
       shiny::sidebarPanel(
         shiny::div(class = "ni-step", "01 / Inventory input"),
@@ -78,9 +110,15 @@ launch_nepinventory <- function(launch.browser = TRUE) {
             shiny::plotOutput("visual", height = "auto"))
         ), width = 9
       )
-    )
+    )),
+      shiny::tabPanel("About", shiny::h3("About NepInventory"),
+        shiny::p("Developed by Santosh Ayer. Scientific documentation and citation guidance are under development."),
+        shiny::tags$a(href = "https://github.com/ayersant-sys/NepInventory", target = "_blank", rel = "noopener noreferrer", "GitHub repository"))),
+    shiny::div(class = "ni-footer", "NepInventory | Developed by Santosh Ayer | ",
+      shiny::tags$a(href = "https://github.com/ayersant-sys/NepInventory", target = "_blank", rel = "noopener noreferrer", "GitHub"))
   )
   server <- function(input, output, session) {
+    shiny::observeEvent(input$open_module1, shiny::updateTabsetPanel(session, "main_navigation", selected = "module1"))
     result <- shiny::reactiveVal(NULL)
     workbook <- shiny::reactiveVal(NULL)
     failure <- shiny::reactiveVal(NULL)
