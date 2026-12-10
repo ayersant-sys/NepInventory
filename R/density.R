@@ -20,6 +20,11 @@ forest_density <- function(data, by = NULL, taxon = "species_name", plant_catego
   by <- .m1_validate_by(d, by)
   .m1_require(d, c(taxon, "count", "sample_plot_size_m2"), "Forest density")
 
+  if (anyNA(d$sample_plot_size_m2))
+    stop("Density requires sampled area for every selected record, including empty plots.", call. = FALSE)
+  layer <- if ("plant_category" %in% names(d)) ifelse(is.na(d$plant_category), "Unclassified", d$plant_category) else rep("All", nrow(d))
+  if (any(vapply(split(d$sample_plot_size_m2, layer), function(v) length(unique(v)) > 1L, logical(1))))
+    stop("Sample plot area must be constant across plots within each vegetation category.", call. = FALSE)
   usable <- !is.na(d$count) & !is.na(d$sample_plot_size_m2)
   if (!any(usable)) stop("Forest density cannot be calculated because no usable count/area records were found.", call. = FALSE)
   d <- d[usable, , drop = FALSE]
