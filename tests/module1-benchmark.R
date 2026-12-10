@@ -1,7 +1,6 @@
 # Base R regression tests; run automatically by R CMD check.
 library(NepInventory)
-data("NepInventory_simulated_inventory", package = "NepInventory")
-d <- NepInventory_simulated_inventory
+d <- utils::read.csv("fixtures/Module1_raw_inventory.csv", stringsAsFactors = FALSE, na.strings = c("", "NA"))
 check <- function(actual, expected, label) {
   if (!isTRUE(all.equal(as.numeric(actual), as.numeric(expected), tolerance = 1e-8)))
     stop("Module 1 benchmark mismatch: ", label, call. = FALSE)
