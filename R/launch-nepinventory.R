@@ -11,11 +11,11 @@ launch_nepinventory <- function(launch.browser = TRUE) {
   has_logo <- nzchar(logo_dir) && file.exists(file.path(logo_dir, "logo.png"))
   if (has_logo) shiny::addResourcePath("nepinventory-assets", logo_dir)
   module_card <- function(number, name, description, available = FALSE) {
-    shiny::column(4, shiny::div(class = "ni-module",
-      shiny::div(class = "ni-step", paste("Module", number)),
+    shiny::column(4, shiny::div(class = paste("ni-module", if (available) "ni-ready" else ""),
+      shiny::div(class = "ni-step", shiny::icon(c("tree", "leaf", "chart-bar", "clipboard-list", "mountain", "chart-line")[number]), " ", paste("Module", number)),
       shiny::h4(name), shiny::p(description),
       if (available) shiny::actionButton("open_module1", "Open module", class = "btn-primary")
-      else shiny::tags$span(class = "ni-planned", "Planned")))
+      else shiny::tags$span(class = "ni-planned", shiny::icon("lock"), " Coming soon")))
   }
   ui <- shiny::fluidPage(
     theme = bslib::bs_theme(version = 5, primary = "#246343"),
@@ -49,8 +49,8 @@ launch_nepinventory <- function(launch.browser = TRUE) {
       .ni-module { background: white; border: 1px solid #dce5df; border-radius: 10px; padding: 22px; margin-bottom: 18px; min-height: 235px; box-shadow: 0 3px 12px #173f3010; }
       .ni-module h4 { font-size: 21px; font-weight: 650; }
       .ni-planned { color: #52665b; font-size: 15px; }
-      .ni-welcome { padding: 22px 0; max-width: 1000px; }
-      .ni-version { margin-left: auto; text-align: right; } .ni-version strong, .ni-version small, .ni-version a { display: block; margin: 4px 0; } .ni-version a { color: #dcebe2; } .ni-header { min-height: 145px; } .ni-logo { width: 120px; } @media(max-width: 700px) { .ni-version { display: none; } }
+      .ni-welcome { padding: 4px 0 10px; } .ni-welcome h2 { font-size: 27px; } .ni-workflow { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; background: #eef3ef; padding: 12px 18px; border-radius: 8px; margin-bottom: 16px; } .ni-workflow span { font-weight: 500; } .ni-module { min-height: 190px; padding: 16px; display: flex; flex-direction: column; } .ni-module .ni-step { margin: 0 0 10px; } .ni-module p { flex: 1; } .ni-module .btn { align-self: flex-start; } .ni-ready { border-top: 3px solid #347b53; } .ni-logo { width: 136px; }
+      .ni-version { margin-left: auto; text-align: right; } .ni-version strong, .ni-version small, .ni-version a { display: block; margin: 4px 0; } .ni-version a { color: #dcebe2; } .ni-header { min-height: 145px; } .ni-logo { width: 136px; } @media(max-width: 700px) { .ni-version { display: none; } }
       .ni-footer { border-top: 1px solid #cbdad0; padding: 18px 8px; margin-top: 24px; color: #52665b; font-size: 15px; }
       .well { padding: 14px 18px; }
       .well .ni-step { margin: 6px 0; }
@@ -63,17 +63,17 @@ launch_nepinventory <- function(launch.browser = TRUE) {
       if (has_logo) shiny::tags$img(src = "nepinventory-assets/logo.png", class = "ni-logo", alt = "NepInventory logo"),
       shiny::div(shiny::h1("NepInventory"),
         shiny::p("Forest Inventory and Resource Assessment"),
-        shiny::tags$small("Field data | Forest structure | Sustainable management")),
+        shiny::tags$small("From field measurements to informed forest management")),
       shiny::div(class = "ni-version",
-        shiny::tags$strong("Forestry analytics for Nepal"),
+        shiny::tags$strong("Santosh Ayer & Kishor Prasad Bhatta"),
         shiny::tags$small(paste("R package | Version", utils::packageVersion("NepInventory"))),
         shiny::tags$a(href = "https://github.com/ayersant-sys/NepInventory", target = "_blank",
           rel = "noopener noreferrer", "GitHub repository"))),
     shiny::tabsetPanel(id = "main_navigation",
       shiny::tabPanel("Home", value = "home",
         shiny::div(class = "ni-welcome", shiny::h2("Welcome to NepInventory"),
-          shiny::p("Analyze forest inventory data using a standardized input sheet. Upload your field records, select an analysis module, explore results and export scientific tables."),
-          shiny::p("Start with Module 1. Additional modules will become available as development progresses.")),
+          shiny::p("Select an available module to analyze your standardized forest inventory.")),
+        shiny::div(class = "ni-workflow", lapply(seq_along(c("Upload inventory", "Validate data", "Analyze", "Explore results", "Export tables")), function(i) shiny::tags$span(shiny::icon(c("file-excel", "check-circle", "calculator", "chart-bar", "download")[i]), " ", c("Upload inventory", "Validate data", "Analyze", "Explore results", "Export tables")[i]))),
         shiny::fluidRow(
           module_card(1, "Structure, Composition & Diversity", "Species composition, density, basal area, diversity, diameter structure and regeneration.", TRUE),
           module_card(2, "Growing Stock & Carbon", "Tree volume, biomass and carbon estimation."),
@@ -82,7 +82,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
           module_card(4, "Nepal Operational Plan", "Inventory summaries for forest management planning."),
           module_card(5, "Environmental Gradients", "Relationships between forest attributes and environmental variables."),
           module_card(6, "Statistical Analysis", "Guided statistical comparisons and modelling."))),
-      shiny::tabPanel("Module 1", value = "module1",
+      shiny::tabPanel("Module 1: Forest structure", value = "module1",
     shiny::sidebarLayout(
       shiny::sidebarPanel(
         shiny::div(class = "ni-step", "01 / Inventory input"),
@@ -115,14 +115,30 @@ launch_nepinventory <- function(launch.browser = TRUE) {
         ), width = 9
       )
     )),
+      shiny::tabPanel("Help & Documentation", shiny::h3("Getting started"),
+        shiny::p("Download the CSV template from Module 1. Use one row per tree or aggregated regeneration record, with plot_id and species_name for positive counts. Record sampled empty plots with count = 0. Supply sample_plot_size_m2 for area-standardized analyses."),
+        shiny::p("Upload your file, review validation, choose grouping and diameter class width, then run analysis. Download the Excel tables after reviewing results."),
+        shiny::downloadButton("example_inventory", "Download example inventory"),
+        shiny::p("Full scientific documentation and citation guidance are forthcoming.")),
       shiny::tabPanel("About", shiny::h3("About NepInventory"),
-        shiny::p("Developed by Santosh Ayer. Scientific documentation and citation guidance are under development."),
+        shiny::p("Developed by Santosh Ayer and Kishor Prasad Bhatta. Scientific documentation and citation guidance are under development."),
         shiny::tags$a(href = "https://github.com/ayersant-sys/NepInventory", target = "_blank", rel = "noopener noreferrer", "GitHub repository"))),
-    shiny::div(class = "ni-footer", "NepInventory | Developed by Santosh Ayer | ",
+    shiny::div(class = "ni-footer", "NepInventory | Santosh Ayer & Kishor Prasad Bhatta | ",
       shiny::tags$a(href = "https://github.com/ayersant-sys/NepInventory", target = "_blank", rel = "noopener noreferrer", "GitHub"))
   )
   server <- function(input, output, session) {
     shiny::observeEvent(input$open_module1, shiny::updateTabsetPanel(session, "main_navigation", selected = "module1"))
+    output$example_inventory <- shiny::downloadHandler(filename = function() "NepInventory_example.csv",
+      content = function(file) {
+        d <- data.frame(plot_id = rep(c("P1", "P2", "P3"), each = 4),
+          species_name = rep(c("Shorea robusta", "Schima wallichii", "Shorea robusta", "Schima wallichii"), 3),
+          plant_category = rep(c("Tree", "Tree", "Sapling", "Seedling"), 3),
+          count = c(1,1,4,12,1,1,6,8,1,1,3,15),
+          sample_plot_size_m2 = rep(c(500,500,100,25), 3),
+          dbh_cm = c(25,18,NA,NA,32,21,NA,NA,19,28,NA,NA),
+          height_m = c(15,12,NA,NA,19,14,NA,NA,11,17,NA,NA))
+        utils::write.csv(d, file, row.names = FALSE, na = "")
+      })
     result <- shiny::reactiveVal(NULL)
     workbook <- shiny::reactiveVal(NULL)
     failure <- shiny::reactiveVal(NULL)
