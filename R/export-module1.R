@@ -10,8 +10,9 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
   if (!inherits(x, "forest_structure_analysis")) x <- structure_analysis(x)
   a <- x$analyses
   wb <- openxlsx::createWorkbook(creator = "NepInventory")
-  header <- openxlsx::createStyle(textDecoration = "bold", border = "Bottom",
-                                 borderColour = "#B0B0B0", wrapText = TRUE)
+  header <- openxlsx::createStyle(textDecoration = "bold", border = c("top", "bottom", "left", "right"),
+                                 borderColour = "#B0B0B0", wrapText = FALSE,
+                                 valign = "center", halign = "center")
   decimal <- openxlsx::createStyle(numFmt = "0.00")
   integer <- openxlsx::createStyle(numFmt = "0")
   add <- function(sheet, z) {
@@ -74,7 +75,7 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
     }
     openxlsx::freezePane(wb, sheet, firstRow = TRUE)
     openxlsx::setColWidths(wb, sheet, seq_len(ncol(z)), widths = "auto")
-    openxlsx::setRowHeights(wb, sheet, 1, heights = 30)
+    openxlsx::setRowHeights(wb, sheet, 1, heights = 18)
     for (j in which(vapply(z, is.numeric, logical(1)))) {
       v <- z[[j]]
       st <- if (original[j] %in% c("count", "n_plots", "n_records", "n_sampled_plots", "n_present_plots", "n_stems_dbh", "n_stems_height", "abundance", "richness")) integer else decimal
