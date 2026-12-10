@@ -26,3 +26,5 @@ S3method(print,forest_regeneration_result)
 S3method(print,forest_structure_analysis)
 
 export(export_module1)
+
+export(launch_nepinventory)
