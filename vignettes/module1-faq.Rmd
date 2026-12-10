@@ -1,0 +1,51 @@
+---
+title: "Module 1: FAQ and troubleshooting"
+output: rmarkdown::html_vignette
+---
+
+## Input errors
+
+| Message or symptom | Cause and resolution |
+|---|---|
+| Missing required column plot_id | Use the exact column name plot_id. |
+| plot_id cannot be missing or blank | Identify every sampled plot. |
+| Missing species_name | Supply a consistent species name or code for each positive-count record. |
+| count must contain non-negative integers | Remove fractional, negative or missing counts; verify against field records. |
+| contains invalid numeric values | Remove units or text from numeric cells; use numeric values and genuine missing cells. |
+| must be positive when supplied | Check area, DBH and height units; leave unmeasured values missing rather than zero. |
+| tree_id must be unique within each plot | Correct duplicate identifiers; omit the whole column if automatic IDs are appropriate. |
+| must be constant within each plot | Reconcile conflicting plot metadata or group labels against field records. |
+| must be constant within each boundary | Check boundary area values. |
+| Grouping column(s) not found | Select an existing column. |
+| contains missing or blank values | Complete the selected grouping column. |
+| No records matched the requested plant_category | Check spelling and case of category labels. |
+| Density requires sampled area for every selected record | Supply actual support areas, including empty plots. |
+| Sample plot area must be constant across plots within each vegetation category | Use a compatible equal-area dataset; do not falsify field areas. |
+| Missing DBH | Check positive-count records in the measured layer. |
+| No default regeneration categories were recognized | Use appropriate seedling/sapling labels, or explicitly select categories in the standalone regeneration function. |
+
+## Why was an analysis skipped?
+
+The master runner attempts supported components and reports reasons for skipping others. Missing area prevents area-standardized density; missing DBH prevents basal area and complete IVI. Inspect `r$skipped` or the GUI results. Preliminary readiness is not a guarantee that every component will run.
+
+## Why are some values blank?
+
+SD and SE need at least two valid observations. CV is undefined at zero mean. Evenness is undefined for fewer than two taxa. Empty plots have undefined mean diameter and height. Missing results are not necessarily zeros.
+
+## Why do pooled and mean plot diversity differ?
+
+Pooled indices use combined observed counts. Mean plot indices average individual plot values. They answer different questions.
+
+## Can I compare unequal plot sizes?
+
+Module 1 area-standardized analyses require equal support within a vegetation category. Nested tree, sapling and seedling plots may have different areas. Frequency and richness also depend on sampled support.
+
+## GUI or export problems
+
+Install missing optional dependencies. Stop the existing Shiny session before launching again; restart R if necessary. If using the development repository, pull updates and run devtools::load_all(). Close an existing Excel output before overwriting it. Check write permissions and available disk space. Some external spreadsheet readers have previously reported drawing relationship errors for exported workbooks that opened in Excel; cross-reader compatibility is not yet established.
+
+## Does passing validation mean the inventory is reliable?
+
+No. Validation checks data structure and analytical requirements, not species identification, measurement accuracy or sampling representativeness. Module 1 does not certify statistical inventory adequacy.
+
+This guide covers common explicit input errors and interpretation issues, not every possible operating-system or dependency failure.
