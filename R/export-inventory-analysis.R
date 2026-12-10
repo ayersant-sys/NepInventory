@@ -120,7 +120,7 @@ export_inventory_analysis <- function(
     item = c("Package", "Module", "Generated", "Completed analyses", "Skipped analyses", "Figures included"),
     value = c(
       "NepInventory",
-      "Module 1 — Forest Structure, Composition & Diversity",
+      "Module 1 \u2014 Forest Structure, Composition & Diversity",
       format(Sys.time(), "%Y-%m-%d %H:%M:%S"),
       if (length(x$analyses)) paste(names(x$analyses), collapse = ", ") else "None",
       if (length(x$skipped)) paste(names(x$skipped), collapse = ", ") else "None",
@@ -213,10 +213,10 @@ export_inventory_analysis <- function(
     for (nm in names(x$figure_data)) {
       z <- x$figure_data[[nm]]
       if (is.data.frame(z)) {
-        row <- write_df("Figure_Data", z, row, paste0("Figure data — ", nm))
+        row <- write_df("Figure_Data", z, row, paste0("Figure data \u2014 ", nm))
       } else if (is.list(z)) {
         for (sub in names(z)) {
-          if (is.data.frame(z[[sub]])) row <- write_df("Figure_Data", z[[sub]], row, paste0("Figure data — ", nm, " / ", sub))
+          if (is.data.frame(z[[sub]])) row <- write_df("Figure_Data", z[[sub]], row, paste0("Figure data \u2014 ", nm, " / ", sub))
         }
       }
     }
