@@ -16,9 +16,10 @@
 #' @param data A long-form NepInventory dataset or CSV/Excel file path.
 #' @param by Optional character vector of grouping columns.
 #' @param plant_category Optional plant-category filter.
+#' @param dbh_width Positive diameter class width in cm.
 #' @return An object of class `forest_structure_analysis`.
 #' @export
-structure_analysis <- function(data, by = NULL, plant_category = NULL) {
+structure_analysis <- function(data, by = NULL, plant_category = NULL, dbh_width = 10) {
   x <- .prepare_longform_inventory(data)
   by <- .m1_validate_by(x$records, by)
 
@@ -61,7 +62,7 @@ structure_analysis <- function(data, by = NULL, plant_category = NULL) {
   } else skipped["diversity"] <- "Requires species_name and positive counts."
 
   if (isTRUE(x$availability$analyses$stand_structure)) {
-    run_component("stand_structure", forest_structure(data, by = by, plant_category = plant_category))
+    run_component("stand_structure", forest_structure(data, by = by, plant_category = plant_category, dbh_width = dbh_width))
   } else skipped["stand_structure"] <- "Requires dbh_cm and/or height_m."
 
   if (isTRUE(x$availability$analyses$regeneration)) {
