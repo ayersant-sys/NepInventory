@@ -2,10 +2,6 @@
 
 **NepInventory** is an extensible R package developed to simplify, standardize and improve the reproducibility of forest inventory analysis, with particular attention to Nepal's forestry context.
 
-<img src="man/figures/nepinventory-forest-landscape.webp" alt="Illustrative landscape of Nepal’s forested hills, with forestry researchers collecting tree measurements" width="100%" />
-
-*AI-generated conceptual illustration of forest inventory in Nepal; not a photograph of a specific field site.*
-
 ## Motivation behind NepInventory
 
 > “As a forestry student and later as a researcher, I often found myself overwhelmed by the different sources, formulas, guidelines and calculation procedures involved in forest inventory analysis. I always felt the need for a common platform where these methods and calculations could be brought together, not only to simplify the analysis but also to help users understand what they are calculating and why.”
