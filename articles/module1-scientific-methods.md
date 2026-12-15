@@ -21,12 +21,26 @@ and plot identifiers. Grouping variables define separate descriptive
 summaries; they do not automatically define statistical strata or area
 weights.
 
-Let j index plots, i taxa and r records. Let A_j be sampled area in
-square metres, c_r the number of stems represented by a record, d_r DBH
-in centimetres, h_r height in metres, and n the number of sampled plots
-in the relevant group and category. N_ij is the sum of counts for taxon
-i in plot j; N_j is the sum over taxa. One hectare equals 10,000 square
-metres.
+The following symbols are used throughout the equations. Species and
+taxon are used interchangeably here. All calculations refer to the
+selected vegetation category and analysis group.
+
+| Symbol | Meaning | Unit |
+|:---|:---|:---|
+| i | Species or taxon index | — |
+| j | Plot index | — |
+| r | Inventory record index | — |
+| n | Number of sampled plots, including explicitly recorded empty plots | plots |
+| A_j | Sampled area of plot j for the relevant vegetation category | m² |
+| c_r | Stem count represented by record r | stems |
+| d_r | Diameter at breast height (DBH) recorded for record r | cm |
+| h_r | Height recorded for record r | m |
+| N\_{ij} | Observed number of stems of taxon i in plot j | stems |
+| N_j | Total number of stems in plot j | stems |
+
+The total number of stems in a plot is N_j=\sum_i N\_{ij}. The summation
+symbol \sum means to add the relevant observations together. One hectare
+equals 10,000 m².
 
 Use equal-area plots within a vegetation category; nested categories may
 have different areas. Supply the actual sampled area for every relevant
@@ -44,7 +58,16 @@ diameter or height distribution.
 Function:
 [`forest_composition()`](https://ayersant-sys.github.io/NepInventory/reference/forest_composition.md).
 
-N_i = sum_j N_ij; RA_i = 100 N_i / sum_i N_i.
+**Abundance (observed number of stems)**
+
+N_i = \sum\_{j=1}^{n} N\_{ij}
+
+**Relative abundance (%)**
+
+RA_i = \frac{N_i}{\sum_k N_k}\times 100
+
+Here N_i is the total number of observed stems of species i across all
+sampled plots, and \sum_k N_k is the total across all species.
 
 Abundance is the observed stem count, not a per-hectare estimate. RA is
 the percentage of observed stems represented by a taxon within the group
@@ -56,11 +79,27 @@ alone cannot establish population abundance.
 Function:
 [`forest_density()`](https://ayersant-sys.github.io/NepInventory/reference/forest_density.md).
 
-D_ij = 10,000 N_ij / A_j; D_j = sum_i D_ij.
+**Species density in a plot (stems/ha)**
 
-Mean density Dbar_i = sum_j D_ij / n; Dbar = sum_j D_j / n.
+D\_{ij} = \frac{N\_{ij}}{A_j}\times 10{,}000
 
-RD_i = 100 Dbar_i / sum_i Dbar_i.
+**Total density in a plot (stems/ha)**
+
+D_j = \sum_i D\_{ij}
+
+**Mean species density and mean total density (stems/ha)**
+
+\bar{D}\_i = \frac{\sum\_{j=1}^{n} D\_{ij}}{n}
+
+\bar{D} = \frac{\sum\_{j=1}^{n} D_j}{n}
+
+**Relative density (%)**
+
+RD_i = \frac{\bar{D}\_i}{\sum_k \bar{D}\_k}\times 100
+
+The factor 10,000 converts counts per square metre to counts per
+hectare. For example, 5 stems recorded in a 500 m² plot correspond to
+5/500\times 10{,}000=100 stems/ha.
 
 Units are stems/ha. Taxa absent from a sampled plot contribute zero.
 Relative density is undefined when the denominator is zero. Under
@@ -76,9 +115,20 @@ population estimation is outside the intended scope.
 Function:
 [`forest_frequency()`](https://ayersant-sys.github.io/NepInventory/reference/forest_frequency.md).
 
-F_i = 100 sum_j I(N_ij \> 0) / n, where I is the presence indicator.
+**Frequency (%)**
 
-RF_i = 100 F_i / sum_i F_i.
+F_i = \frac{\sum\_{j=1}^{n} I(N\_{ij}\>0)}{n}\times 100
+
+The indicator I(N\_{ij}\>0) is 1 when species i occurs in plot j and 0
+when it is absent. Thus, the numerator is the number of plots containing
+that species.
+
+**Relative frequency (%)**
+
+RF_i = \frac{F_i}{\sum_k F_k}\times 100
+
+For example, a species found in 3 of 5 sampled plots has a frequency of
+60%.
 
 Frequency is plot occupancy, not the proportion of stems. Absolute
 frequencies can sum to more than 100%; relative frequencies sum to 100%
@@ -93,13 +143,31 @@ and should be compared only with compatible sampling support. See Kent
 Function:
 [`forest_basal_area()`](https://ayersant-sys.github.io/NepInventory/reference/forest_basal_area.md).
 
-Individual basal area g_r = pi d_r^2 / 40,000 (m2).
+**Individual stem basal area (m²)**
 
-Record basal area = c_r g_r. Plot basal area per hectare G_j = (10,000 /
-A_j) sum_r c_r g_r. Species-specific G_ij restricts the sum to taxon i.
-Mean Gbar_i = sum_j G_ij / n.
+g_r = \frac{\pi d_r^2}{40{,}000}
 
-RDo_i = 100 Gbar_i / sum_i Gbar_i.
+DBH is measured in centimetres. The denominator converts the circular
+cross-sectional area to square metres. A record representing c_r stems
+contributes c_r g_r m².
+
+**Plot basal area (m²/ha)**
+
+G_j = \frac{10{,}000}{A_j}\sum\_{r\in j} c_r g_r
+
+Here r\in j means the sum includes records belonging to plot j.
+
+**Species basal area and mean species basal area (m²/ha)**
+
+G\_{ij} = \frac{10{,}000}{A_j}\sum\_{r\in(i,j)} c_r g_r
+
+\bar{G}\_i = \frac{\sum\_{j=1}^{n} G\_{ij}}{n}
+
+The species-specific sum includes only records of species i in plot j.
+
+**Relative dominance (%)**
+
+RDo_i = \frac{\bar{G}\_i}{\sum_k \bar{G}\_k}\times 100
 
 Basal area measures stem cross-sectional area at breast height, not
 crown cover or timber volume. The function requires complete DBH for
@@ -114,7 +182,10 @@ See Avery and Burkhart (2002).
 Function:
 [`forest_ivi()`](https://ayersant-sys.github.io/NepInventory/reference/forest_ivi.md).
 
-IVI_i = RD_i + RF_i + RDo_i.
+IVI_i = RD_i + RF_i + RDo_i
+
+where RD_i is relative density, RF_i is relative frequency and RDo_i is
+relative dominance (all expressed as percentages).
 
 The index ranges from 0 to 300, and complete taxon values sum to 300
 within a group and category. It is undefined when any component is
@@ -128,21 +199,47 @@ conservation value, ecological function or regeneration success.
 Function:
 [`forest_diversity()`](https://ayersant-sys.github.io/NepInventory/reference/forest_diversity.md).
 
-For a plot or pooled group, let S be the number of taxa with positive
-counts and p_i = N_i / sum_i N_i for the relevant aggregation.
+For either an individual plot or a pooled group, let N_i be the observed
+count of species i at that aggregation level. Its proportional abundance
+is:
 
-- Richness: S.
-- Shannon entropy: H = -sum_i p_i ln(p_i), using natural logarithms
-  (Shannon, 1948).
-- Gini-Simpson diversity: 1 - sum_i p_i^2 (Simpson, 1949; Hurlbert,
-  1971). This is the complement of observed-proportion concentration,
-  not the finite-sample unbiased estimator.
-- Pielou evenness: J = H / ln(S), defined for S \> 1 (Pielou, 1966).
+p_i = \frac{N_i}{\sum_k N_k}
 
-For nonempty samples, Shannon ranges from zero to ln(S); Gini-Simpson
-ranges from zero to 1 - 1/S; evenness ranges from zero to one. Richness
-is sensitive to sampling effort. Diversity comparisons also depend on
-sampling support, detectability and taxonomic consistency.
+Only species with positive counts are included in the diversity sums.
+
+### 5.1 Species richness
+
+S = \sum_i I(N_i\>0)
+
+Richness is the number of distinct species observed.
+
+### 5.2 Shannon diversity index
+
+H' = -\sum\_{i=1}^{S} p_i\ln(p_i)
+
+Here \ln denotes the natural logarithm (Shannon, 1948). Shannon
+diversity accounts for both species richness and proportional abundance.
+
+### 5.3 Gini–Simpson diversity index
+
+1-D = 1-\sum\_{i=1}^{S}p_i^2
+
+The index measures the complement of observed-proportion concentration
+(Simpson, 1949; Hurlbert, 1971), not the finite-sample unbiased
+estimator.
+
+### 5.4 Pielou’s evenness
+
+J' = \frac{H'}{\ln(S)},\qquad S\>1
+
+Evenness describes how evenly individuals are distributed among the
+observed species (Pielou, 1966).
+
+For nonempty samples, Shannon ranges from zero to \ln(S); Gini–Simpson
+ranges from zero to 1-1/S; evenness ranges from zero to one when
+defined. Richness is sensitive to sampling effort. Diversity comparisons
+also depend on sampling support, detectability and taxonomic
+consistency.
 
 Empty plots receive richness, Shannon and Gini-Simpson equal to zero by
 explicit software convention; evenness is undefined. Single-taxon plots
@@ -158,12 +255,24 @@ applied.
 Function:
 [`forest_structure()`](https://ayersant-sys.github.io/NepInventory/reference/forest_structure.md).
 
-For records with valid DBH, count-weighted arithmetic mean DBH = sum_r
-c_r d_r / sum_r c_r. Quadratic mean diameter QMD = sqrt(sum_r c_r d_r^2
-/ sum_r c_r). QMD is the diameter corresponding to mean individual basal
-area. The median DBH is calculated from replicated measurements using
-rounded integer counts; use integer stem counts. Height mean = sum_r c_r
-h_r / sum_r c_r over records with valid height. Minimum and maximum
+**Arithmetic mean DBH (cm)**
+
+\bar{d} = \frac{\sum_r c_r d_r}{\sum_r c_r}
+
+**Quadratic mean diameter (QMD, cm)**
+
+QMD = \sqrt{\frac{\sum_r c_r d_r^2}{\sum_r c_r}}
+
+Both diameter equations use records with valid DBH. QMD is the diameter
+corresponding to the mean individual basal area, and gives greater
+weight to larger diameters than the arithmetic mean. The median DBH is
+calculated from replicated measurements using integer stem counts.
+
+**Arithmetic mean height (m)**
+
+\bar{h} = \frac{\sum_r c_r h_r}{\sum_r c_r}
+
+The height equation uses records with valid height. Minimum and maximum
 height describe observed measured stems.
 
 Pooled stem statistics weight plots implicitly by measured stem count.
@@ -191,24 +300,55 @@ component to be skipped.
 Function:
 [`forest_regeneration()`](https://ayersant-sys.github.io/NepInventory/reference/forest_regeneration.md).
 
-The same density equations are applied to seedling and sapling sampling
-units, using their own sampled areas. Default recognized labels include
-seedling(s), sapling(s), regeneration, regen and seedling/sapling
-variants, matched without case sensitivity. In the standalone
-regeneration function, explicit category selection overrides these
-defaults; the master runner instead restricts regeneration to recognized
-labels within the selected categories. selecting a mature-tree category
-explicitly can therefore produce a density summary under this function.
-Users must supply ecologically appropriate categories. No universal DBH
-threshold, regeneration adequacy classification or recruitment rate is
-inferred from a single inventory.
+Seedling and sapling densities are calculated independently using their
+respective sampled areas.
+
+D\_{\mathrm{seedling},j} =
+\frac{N\_{\mathrm{seedling},j}}{A\_{\mathrm{seedling},j}}\times 10{,}000
+
+D\_{\mathrm{sapling},j} =
+\frac{N\_{\mathrm{sapling},j}}{A\_{\mathrm{sapling},j}}\times 10{,}000
+
+Here N denotes the observed count and A the actual sampled area (m²) for
+the corresponding vegetation category and plot. Mean densities across
+plots use the same averaging procedure as in Section 3.2. Default
+recognized labels include seedling(s), sapling(s), regeneration, regen
+and seedling/sapling variants, matched without case sensitivity. In the
+standalone regeneration function, explicit category selection overrides
+these defaults; the master runner instead restricts regeneration to
+recognized labels within the selected categories. Selecting a
+mature-tree category explicitly can therefore produce a density summary
+under this function. Users must supply ecologically appropriate
+categories. No universal DBH threshold, regeneration adequacy
+classification or recruitment rate is inferred from a single inventory.
 
 ## 8. Descriptive statistics
 
-For valid plot-level observations x_j, let n_v be their number.
+Let x_j be a valid plot-level observation (e.g., plot density, basal
+area or Shannon diversity) and n_v the number of valid observations.
 
-Mean = sum_j x_j / n_v. Sample SD = sqrt(sum_j (x_j - mean)^2 / (n_v -
-1)). Conventional SE = SD / sqrt(n_v). CV (%) = 100 SD / abs(mean).
+**Arithmetic mean**
+
+\bar{x}=\frac{\sum\_{j=1}^{n_v}x_j}{n_v}
+
+**Sample standard deviation (SD)**
+
+SD=\sqrt{\frac{\sum\_{j=1}^{n_v}(x_j-\bar{x})^2}{n_v-1}}
+
+**Standard error (SE)**
+
+SE=\frac{SD}{\sqrt{n_v}}
+
+**Coefficient of variation (CV, %)**
+
+CV=\frac{SD}{\lvert\bar{x}\rvert}\times 100
+
+SD describes variation among sampled plots, SE describes the
+conventional precision of the mean, and CV expresses variability
+relative to the absolute mean.
+
+Mean, SD and SE retain the units of the original metric; CV is expressed
+as a percentage.
 
 SD and SE require at least two valid observations. CV additionally
 requires a nonzero mean. Undefined values are represented as NA in R and
@@ -220,7 +360,7 @@ intervals or relative sampling error. See Cochran (1977).
 
 ## 9. Worked example
 
-Three equal 500 m2 tree plots contain the following stems:
+Three equal 500 m² tree plots contain the following stems:
 
 | Plot | Taxon | DBH (cm) |
 |------|-------|---------:|
@@ -231,19 +371,60 @@ Three equal 500 m2 tree plots contain the following stems:
 | P3   | A     |       30 |
 | P3   | B     |       50 |
 
-All counts are one. Each plot has density 40 stems/ha. A has four stems
-and B two, giving relative abundance and relative density of 66.667% and
-33.333%. Frequency is 100% for A and 66.667% for B; relative frequency
-is 60% and 40%.
+### 9.1 Density, abundance and frequency
 
-Plot basal areas per hectare are 2.0420, 3.1416 and 5.3407 m2/ha. Mean
-BA is 3.5081 m2/ha. Pooled mean DBH is 31.6667 cm and QMD is
-sqrt(6700/6) = 33.4166 cm.
+Each plot contains two stems, so its density is:
 
-Pooled Shannon is -\[(2/3) ln(2/3) + (1/3) ln(1/3)\] = 0.6365. Pooled
-Gini-Simpson is 4/9 = 0.4444. Pooled evenness is 0.9183. Mean plot
-Shannon is 2 ln(2)/3 = 0.4621, demonstrating the difference between
-pooled and plot-level diversity.
+D_j = \frac{2}{500}\times 10{,}000 = 40\\ \mathrm{stems/ha}
+
+Across all three plots, species A has four stems and B has two.
+
+RA_A = \frac{4}{6}\times 100 = 66.67\\
+
+F_A = \frac{3}{3}\times 100 = 100\\
+
+| Metric                     | Species A | Species B |
+|:---------------------------|----------:|----------:|
+| Observed abundance (stems) |         4 |         2 |
+| Relative abundance (%)     |     66.67 |     33.33 |
+| Mean density (stems/ha)    |     26.67 |     13.33 |
+| Relative density (%)       |     66.67 |     33.33 |
+| Frequency (%)              |    100.00 |     66.67 |
+| Relative frequency (%)     |     60.00 |     40.00 |
+
+### 9.2 Basal area and stand structure
+
+For plot P1, the two trees have DBH of 20 and 30 cm.
+
+G_1 = \frac{10{,}000}{500} \left(\frac{\pi(20^2+30^2)}{40{,}000}\right)
+= 2.0420\\ \mathrm{m^2/ha}
+
+The three plot basal areas are 2.0420, 3.1416 and 5.3407 m²/ha. Their
+mean is 3.5081 m²/ha.
+
+\bar{d}=\frac{20+30+40+20+30+50}{6} =31.6667\\ \mathrm{cm}
+
+QMD=\sqrt{\frac{6{,}700}{6}} =33.4166\\ \mathrm{cm}
+
+### 9.3 Pooled diversity and mean plot diversity
+
+The pooled proportions are p_A=4/6=2/3 and p_B=2/6=1/3.
+
+H'=-\left\[\frac{2}{3}\ln\left(\frac{2}{3}\right)
++\frac{1}{3}\ln\left(\frac{1}{3}\right)\right\] =0.6365
+
+1-D=1-\left\[\left(\frac{2}{3}\right)^2+
+\left(\frac{1}{3}\right)^2\right\] =0.4444
+
+J'=\frac{0.636514\ldots}{\ln(2)}=0.9183
+
+Plots P1 and P3 each have two equally abundant species, whereas P2 has
+only one species. Thus, the mean plot Shannon index is:
+
+\overline{H'}=\frac{\ln(2)+0+\ln(2)}{3}=0.4621
+
+This illustrates why the pooled index (0.6365) and the arithmetic mean
+of the plot indices (0.4621) are different.
 
 Reproduce with:
 
