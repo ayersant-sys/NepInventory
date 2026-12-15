@@ -6,7 +6,7 @@ creates a DBH-class table when DBH is available.
 ## Usage
 
 ``` r
-forest_structure(data, by = NULL, plant_category = NULL, dbh_breaks = NULL)
+forest_structure(data, by = NULL, plant_category = NULL, dbh_breaks = NULL, dbh_width = 10)
 ```
 
 ## Arguments
@@ -25,8 +25,13 @@ forest_structure(data, by = NULL, plant_category = NULL, dbh_breaks = NULL)
 
 - dbh_breaks:
 
-  Optional numeric DBH class boundaries. When omitted, approximately
-  5-cm classes are generated from the observed range.
+  Optional numeric DBH class boundaries. When omitted, classes are
+  generated from zero using `dbh_width`.
+
+- dbh_width:
+
+  Positive class width in cm (default 10), used when `dbh_breaks` is
+  omitted.
 
 ## Value
 

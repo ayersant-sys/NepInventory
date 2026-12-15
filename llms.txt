@@ -175,6 +175,8 @@ MIT.
 Functions for forest structure, species composition, diversity,
 regeneration and reporting.
 
+- [`launch_nepinventory()`](https://ayersant-sys.github.io/NepInventory/reference/launch_nepinventory.md)
+  : Launch the NepInventory graphical interface
 - [`structure_analysis()`](https://ayersant-sys.github.io/NepInventory/reference/structure_analysis.md)
   : Run Module 1: forest structure, composition and diversity
 - [`forest_structure()`](https://ayersant-sys.github.io/NepInventory/reference/forest_structure.md)
