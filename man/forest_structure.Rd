@@ -4,7 +4,7 @@
 \alias{forest_structure}
 \title{Forest stand-structure analysis}
 \usage{
-forest_structure(data, by = NULL, plant_category = NULL, dbh_breaks = NULL)
+forest_structure(data, by = NULL, plant_category = NULL, dbh_breaks = NULL, dbh_width = 10)
 }
 \arguments{
 \item{data}{A long-form NepInventory dataset or file path.}
@@ -14,7 +14,9 @@ forest_structure(data, by = NULL, plant_category = NULL, dbh_breaks = NULL)
 \item{plant_category}{Optional plant-category filter.}
 
 \item{dbh_breaks}{Optional numeric DBH class boundaries. When omitted,
-approximately 5-cm classes are generated from the observed range.}
+classes are generated from zero using \code{dbh_width}.}
+
+\item{dbh_width}{Positive class width in cm (default 10), used when \code{dbh_breaks} is omitted.}
 }
 \value{
 An object of class `forest_structure_result`.

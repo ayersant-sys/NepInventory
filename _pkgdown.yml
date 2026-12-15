@@ -73,6 +73,7 @@ reference:
 - title: "Module 1: Structure, Composition & Diversity"
   desc: "Functions for forest structure, species composition, diversity, regeneration and reporting."
   contents:
+  - launch_nepinventory
   - structure_analysis
   - forest_structure
   - forest_composition

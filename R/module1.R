@@ -482,17 +482,8 @@ forest_regeneration <- function(data, by = NULL, taxon = "species_name", plant_c
   ans
 }
 
-#' Run Module 1: forest structure, composition and diversity
-#'
-#' Runs every Module 1 analysis supported by the columns supplied in the
-#' one-sheet NepInventory input. Unsupported analyses are skipped with a reason
-#' rather than causing the whole module to fail.
-#'
-#' @param data A long-form NepInventory dataset or file path.
-#' @param by Optional grouping columns.
-#' @param plant_category Optional plant-category filter.
-#' @return An object of class `forest_structure_analysis`.
-#' @export
+# Earlier implementation, overridden by the final master runner.
+# The public runner is defined and documented in R/z-module1-master.R.
 structure_analysis <- function(data, by = NULL, plant_category = NULL) {
   x <- .prepare_longform_inventory(data)
   by <- .m1_validate_by(x$records, by)
