@@ -80,11 +80,12 @@ Species composition, density, basal area, diversity and regeneration.
 [Explore Module
 1](https://ayersant-sys.github.io/NepInventory/articles/module1-user-guide.html)
 
-MODULE 02 · PARTIALLY IMPLEMENTED
+MODULE 02 · PLANNED
 
 ### Inventory Adequacy & Precision
 
-Existing R precision tools; integrated workflow planned.
+Sampling intensity, statistical precision and sample size assessment.
+Methods and workflow under development.
 
 MODULE 03 · PLANNED
 
