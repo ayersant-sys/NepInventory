@@ -30,4 +30,4 @@ regeneration and reporting.
 - [`export_inventory_analysis()`](https://ayersant-sys.github.io/NepInventory/reference/export_inventory_analysis.md)
   : Export NepInventory analysis to Excel
 - [`plot(`*`<forest_structure_analysis>`*`)`](https://ayersant-sys.github.io/NepInventory/reference/plot.forest_structure_analysis.md)
-  : Plot a Module 1 analysis result
+  : Plot Module 1 results in R

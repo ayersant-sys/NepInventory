@@ -6,9 +6,9 @@ analysis, with particular attention to Nepal’s forestry context.
 
 ## Motivation behind NepInventory
 
-> “As a forestry student and later as a researcher, I often found myself
-> overwhelmed by the different sources, formulas, guidelines and
-> calculation procedures involved in forest inventory analysis. I always
+> “As a forestry student, especially when I was a beginner in forest
+> inventory analysis, I often found myself overwhelmed by the different
+> sources, formulas, guidelines and calculation procedures. I always
 > felt the need for a common platform where these methods and
 > calculations could be brought together, not only to simplify the
 > analysis but also to help users understand what they are calculating
