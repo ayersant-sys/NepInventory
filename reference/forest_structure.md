@@ -6,7 +6,13 @@ creates a DBH-class table when DBH is available.
 ## Usage
 
 ``` r
-forest_structure(data, by = NULL, plant_category = NULL, dbh_breaks = NULL, dbh_width = 10)
+forest_structure(
+  data,
+  by = NULL,
+  plant_category = NULL,
+  dbh_breaks = NULL,
+  dbh_width = 10
+)
 ```
 
 ## Arguments
