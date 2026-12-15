@@ -12,7 +12,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
   if (has_logo) shiny::addResourcePath("nepinventory-assets", logo_dir)
   module_card <- function(number, name, description, available = FALSE) {
     shiny::column(4, shiny::div(class = paste("ni-module", if (available) "ni-ready" else ""),
-      shiny::div(class = "ni-step", shiny::icon(c("tree", "leaf", "chart-bar", "clipboard-list", "mountain", "chart-line")[number]), " ", paste("Module", number)),
+      shiny::div(class = "ni-step", shiny::icon(c("tree", "chart-bar", "clipboard-list", "mountain", "chart-line")[number]), " ", paste("Module", number)),
       shiny::h4(name), shiny::p(description),
       if (available) shiny::actionButton("open_module1", "Open module", class = "btn-primary")
       else shiny::tags$span(class = "ni-planned", shiny::icon("lock"), " Coming soon")))
@@ -76,12 +76,11 @@ launch_nepinventory <- function(launch.browser = TRUE) {
         shiny::div(class = "ni-workflow", lapply(seq_along(c("Upload inventory", "Check data quality", "Analyze", "Explore results", "Export tables")), function(i) shiny::tags$span(shiny::icon(c("file-excel", "check-circle", "calculator", "chart-bar", "download")[i]), " ", c("Upload inventory", "Check data quality", "Analyze", "Explore results", "Export tables")[i]))),
         shiny::fluidRow(
           module_card(1, "Structure, Composition & Diversity", "Species composition, density, basal area, diversity, diameter structure and regeneration.", TRUE),
-          module_card(2, "Growing Stock & Carbon", "Tree volume, biomass and carbon estimation."),
-          module_card(3, "Inventory Adequacy & Precision", "Sampling intensity, statistical precision and sample size.")),
+          module_card(2, "Inventory Adequacy & Precision", "Sampling intensity, statistical precision and sample size.")),
         shiny::fluidRow(
-          module_card(4, "Nepal Operational Plan", "Inventory summaries for forest management planning."),
-          module_card(5, "Environmental Gradients", "Relationships between forest attributes and environmental variables."),
-          module_card(6, "Statistical Analysis", "Guided statistical comparisons and modelling."))),
+          module_card(3, "Nepal Operational Plan", "Inventory summaries, growing stock, biomass and carbon using planned nepalallometry integration."),
+          module_card(4, "Environmental Gradients", "Relationships between forest attributes and environmental variables."),
+          module_card(5, "Statistical Analysis", "Guided statistical comparisons and modelling."))),
       shiny::tabPanel("Module 1: Structure, Composition & Diversity", value = "module1",
     shiny::sidebarLayout(
       shiny::sidebarPanel(
