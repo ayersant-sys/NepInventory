@@ -54,7 +54,61 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="nepinventory-">NepInventory <img src="https://raw.githubusercontent.com/ayersant-sys/NepInventory/main/inst/www/logo.png" align="right" width="170" alt="NepInventory logo"><a class="anchor" aria-label="anchor" href="#nepinventory-"></a>
 </h1></div>
-<p><strong>NepInventory</strong> is an extensible R package for transparent and reproducible forest inventory analysis in Nepal. It brings field inventory records, ecological metrics, input validation, interactive exploration and standardized reporting into one analytical platform.</p>
+<p><strong>NepInventory</strong> is an extensible R package developed to simplify, standardize and improve the reproducibility of forest inventory analysis, with particular attention to Nepal’s forestry context.</p>
+<div class="section level2">
+<h2 id="motivation-behind-nepinventory">Motivation behind NepInventory<a class="anchor" aria-label="anchor" href="#motivation-behind-nepinventory"></a>
+</h2>
+<blockquote>
+<p>“As a forestry student and later as a researcher, I often found myself overwhelmed by the different sources, formulas, guidelines and calculation procedures involved in forest inventory analysis. I always felt the need for a common platform where these methods and calculations could be brought together, not only to simplify the analysis but also to help users understand what they are calculating and why.”</p>
+<p>— <strong>Santosh Ayer</strong>, Developer, NepInventory</p>
+</blockquote>
+<p>NepInventory aims to make forest inventory analysis more accessible, scientifically transparent and reproducible for students, researchers and forestry professionals.</p>
+</div>
+<div class="section level2">
+<h2 id="from-field-measurements-to-forest-management-information">From field measurements to forest management information<a class="anchor" aria-label="anchor" href="#from-field-measurements-to-forest-management-information"></a>
+</h2>
+<div class="ni-workflow">
+<div>
+<strong>01</strong><br>Field inventory
+</div>
+<span>→</span>
+<div>
+<strong>02</strong><br>Data quality
+</div>
+<span>→</span>
+<div>
+<strong>03</strong><br>Analysis
+</div>
+<span>→</span>
+<div>
+<strong>04</strong><br>Results &amp; reporting
+</div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="our-guiding-principles">Our guiding principles<a class="anchor" aria-label="anchor" href="#our-guiding-principles"></a>
+</h2>
+<div class="ni-grid ni-principles">
+<div>
+<strong>Accessibility</strong>
+<p>
+R and a graphical interface for different levels of programming experience.
+</p>
+</div>
+<div>
+<strong>Scientific transparency</strong>
+<p>
+Explicit equations, assumptions, references and limitations.
+</p>
+</div>
+<div>
+<strong>Reproducibility</strong>
+<p>
+Consistent workflows from raw measurements to final results.
+</p>
+</div>
+</div>
+</div>
 <div class="section level2">
 <h2 id="forest-inventory-and-resource-assessment">Forest inventory and resource assessment<a class="anchor" aria-label="anchor" href="#forest-inventory-and-resource-assessment"></a>
 </h2>
@@ -70,42 +124,63 @@
 <div class="section level2">
 <h2 id="package-modules">Package modules<a class="anchor" aria-label="anchor" href="#package-modules"></a>
 </h2>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr>
-<th>Module</th>
-<th>Development status</th>
-</tr></thead>
-<tbody>
-<tr>
-<td>1. Structure, Composition &amp; Diversity</td>
-<td>Implemented in development version</td>
-</tr>
-<tr>
-<td>2. Growing Stock &amp; Carbon</td>
-<td>Planned</td>
-</tr>
-<tr>
-<td>3. Inventory Adequacy &amp; Precision</td>
-<td>Existing R precision tools; integrated GUI planned</td>
-</tr>
-<tr>
-<td>4. Nepal Operational Plan</td>
-<td>Planned</td>
-</tr>
-<tr>
-<td>5. Environmental Gradients</td>
-<td>Planned</td>
-</tr>
-<tr>
-<td>6. Statistical Analysis</td>
-<td>Planned</td>
-</tr>
-</tbody>
-</table>
+<div class="ni-grid">
+<div>
+<small>MODULE 01 · IMPLEMENTED</small>
+<h3>
+Structure, Composition &amp; Diversity
+</h3>
+<p>
+Species composition, density, basal area, diversity and regeneration.
+</p>
+<a href="https://ayersant-sys.github.io/NepInventory/articles/module1-user-guide.html">Explore Module 1</a>
+</div>
+<div>
+<small>MODULE 02 · PLANNED</small>
+<h3>
+Growing Stock &amp; Carbon
+</h3>
+<p>
+Volume, biomass and carbon estimation.
+</p>
+</div>
+<div>
+<small>MODULE 03 · PARTIALLY IMPLEMENTED</small>
+<h3>
+Inventory Adequacy &amp; Precision
+</h3>
+<p>
+Existing R precision tools; integrated workflow planned.
+</p>
+</div>
+<div>
+<small>MODULE 04 · PLANNED</small>
+<h3>
+Nepal Operational Plan
+</h3>
+<p>
+Inventory summaries for forest management planning.
+</p>
+</div>
+<div>
+<small>MODULE 05 · PLANNED</small>
+<h3>
+Environmental Gradients
+</h3>
+<p>
+Relationships between forest attributes and environmental conditions.
+</p>
+</div>
+<div>
+<small>MODULE 06 · PLANNED</small>
+<h3>
+Statistical Analysis
+</h3>
+<p>
+Guided statistical analysis of forest inventory data.
+</p>
+</div>
+</div>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
