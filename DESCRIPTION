@@ -2,24 +2,24 @@ Package: NepInventory
 Type: Package
 Title: Tools for Forest Inventory Analysis in Nepal
 Version: 0.2.0
-Authors@R: person(
-    given = "Santosh",
-    family = "Ayer",
-    role = c("aut", "cre"),
-    email = "ayer.sant@gmail.com"
+Authors@R: c(
+    person("Santosh", "Ayer", role = c("aut", "cre"),
+           email = "ayer.sant@gmail.com"),
+    person("Kishor Prasad", "Bhatta", role = "aut")
     )
-Description: Provides tools for forest inventory analysis in Nepal, with an
-    initial focus on post-inventory assessment of sampling intensity and
-    statistical precision. The package summarizes plot-level forest attributes,
-    calculates relative sampling error and confidence intervals, evaluates
-    attribute-specific precision targets, compares observed sampling intensity
-    with a user-specified benchmark, estimates plot requirements for alternative
-    relative-error targets, and produces precision-versus-sample-size curves.
-    Precision calculations are based on a simple random sampling variance
-    estimator. For systematic inventories, this estimator is used as a practical
-    approximation and should be interpreted accordingly. The package is designed
-    to support additional forest inventory attributes, sampling designs, and
-    Nepal-specific inventory workflows in future versions.
+Description: Provides tools for forest inventory analysis and resource
+    assessment, with particular attention to Nepal's forestry context.
+    Module 1 summarizes observed species composition, density, frequency,
+    basal area, importance value, species diversity, stand structure and
+    regeneration from long-form inventory data. It provides adaptive analysis,
+    a graphical interface, and spreadsheet reporting. The existing
+    equal-area plot-level workflow evaluates sampling intensity and statistical
+    precision using a simple random sampling variance estimator; for systematic
+    inventories this is a practical approximation. Additional modules are
+    planned for future versions.
+URL: https://ayersant-sys.github.io/NepInventory/,
+    https://github.com/ayersant-sys/NepInventory
+BugReports: https://github.com/ayersant-sys/NepInventory/issues
 License: MIT + file LICENSE
 Encoding: UTF-8
 RoxygenNote: 7.3.3
