@@ -42,7 +42,7 @@ The same analytical functions support R, the graphical interface and Excel repor
 
 <div class="ni-grid">
 <div><small>MODULE 01 · IMPLEMENTED</small><h3>Structure, Composition &amp; Diversity</h3><p>Species composition, density, basal area, diversity and regeneration.</p><a href="https://ayersant-sys.github.io/NepInventory/articles/module1-user-guide.html">Explore Module 1</a></div>
-<div><small>MODULE 02 · PARTIALLY IMPLEMENTED</small><h3>Inventory Adequacy &amp; Precision</h3><p>Existing R precision tools; integrated workflow planned.</p></div>
+<div><small>MODULE 02 · PLANNED</small><h3>Inventory Adequacy &amp; Precision</h3><p>Sampling intensity, statistical precision and sample size assessment. Methods and workflow under development.</p></div>
 <div><small>MODULE 03 · PLANNED</small><h3>Nepal Operational Plan</h3><p>Inventory summaries, growing stock, biomass and carbon for forest management planning.</p></div>
 <div><small>MODULE 04 · PLANNED</small><h3>Environmental Gradients</h3><p>Relationships between forest attributes and environmental conditions.</p></div>
 <div><small>MODULE 05 · PLANNED</small><h3>Statistical Analysis</h3><p>Guided statistical analysis of forest inventory data.</p></div>
