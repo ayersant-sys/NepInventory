@@ -70,11 +70,11 @@ names(res$figure_specs)
 plot(res)
 
 # Draw a particular figure and customize its appearance
-if ("density" %in% names(res$figure_specs)) {
+if (is.element("density", names(res$figure_specs))) {
   plot(res, which = "density", col = "forestgreen", cex.names = 0.8)
 }
 
-if ("basal_area" %in% names(res$figure_specs)) {
+if (is.element("basal_area", names(res$figure_specs))) {
   plot(res, which = "basal_area")
 }
 }
