@@ -29,6 +29,10 @@ NepInventory aims to make forest inventory analysis more accessible, scientifica
 
 ## Forest inventory and resource assessment
 
+![Conceptual illustration of forest structure, density, basal area, species composition, diversity and regeneration in NepInventory Module 1](https://raw.githubusercontent.com/ayersant-sys/NepInventory/main/man/figures/module1-forest-structure.webp)
+
+*Conceptual illustration of Module 1 analytical components, generated for NepInventory using AI. The example plot size and charts do not represent observed inventory results or a prescribed sampling design.*
+
 Module 1 provides an integrated workflow for:
 
 - Species composition, density, frequency and importance value.
