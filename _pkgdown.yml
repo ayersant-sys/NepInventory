@@ -2,6 +2,7 @@ url: https://ayersant-sys.github.io/NepInventory/
 destination: site
 template:
   bootstrap: 5
+  math-rendering: katex
   includes:
     in_header: |
       <style>
