@@ -7,3 +7,5 @@
 ^_pkgdown\.yml$
 ^site$
 ^vignettes$
+^CITATION\.cff$
+^\.zenodo\.json$

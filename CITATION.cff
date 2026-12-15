@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use NepInventory in your research, please cite it using this metadata."
+type: software
+title: "NepInventory: Tools for Forest Inventory Analysis in Nepal"
+authors:
+  - family-names: Ayer
+    given-names: Santosh
+  - family-names: Bhatta
+    given-names: Kishor Prasad
+version: "0.2.0"
+license: MIT
+repository-code: "https://github.com/ayersant-sys/NepInventory"
+url: "https://ayersant-sys.github.io/NepInventory/"
+abstract: >-
+  NepInventory provides tools for forest inventory analysis and resource assessment, with particular attention to Nepal's forestry context. Module 1 summarizes observed species composition, density, frequency, basal area, importance value, species diversity, stand structure and regeneration using long-form inventory data. It includes a graphical interface and spreadsheet reporting. Additional modules are planned for future versions.
+keywords:
+  - forest inventory
+  - forest structure
+  - species composition
+  - biodiversity
+  - regeneration
+  - Nepal
+  - R package
