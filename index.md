@@ -4,13 +4,6 @@
 standardize and improve the reproducibility of forest inventory
 analysis, with particular attention to Nepal’s forestry context.
 
-![Illustrative landscape of Nepal’s forested hills, with forestry
-researchers collecting tree
-measurements](reference/figures/nepinventory-forest-landscape.webp)
-
-*AI-generated conceptual illustration of forest inventory in Nepal; not
-a photograph of a specific field site.*
-
 ## Motivation behind NepInventory
 
 > “As a forestry student and later as a researcher, I often found myself

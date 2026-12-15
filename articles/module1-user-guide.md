@@ -6,14 +6,6 @@ Module 1 supports the analysis of forest structure, species composition,
 density, basal area, diversity and regeneration from field inventory
 records.
 
-![Module 1 conceptual infographic showing forest structure, density,
-basal area, species composition, diversity and
-regeneration](https://ayersant-sys.github.io/NepInventory/reference/figures/module1-forest-structure.webp)
-
-*AI-generated conceptual illustration of Module 1 analytical components.
-Example plot dimensions and charts do not represent observed inventory
-results or a prescribed sampling design.*
-
 ## Installation and launch
 
 ``` r
