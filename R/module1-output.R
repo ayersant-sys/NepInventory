@@ -82,7 +82,7 @@
     if (length(taxon) && "relative_abundance_pct" %in% names(z)) {
       specs$composition <- list(type = "bar", data = z, x = taxon,
                                 y = "relative_abundance_pct",
-                                xlab = "Taxon", ylab = "Relative abundance (\%)",
+                                xlab = "Taxon", ylab = "Relative abundance (%)",
                                 title = "Forest composition")
     }
   }
@@ -104,7 +104,7 @@
     if (length(taxon) && "frequency_pct" %in% names(z)) {
       specs$frequency <- list(type = "bar", data = z, x = taxon,
                               y = "frequency_pct",
-                              xlab = "Taxon", ylab = "Frequency (\%)",
+                              xlab = "Taxon", ylab = "Frequency (%)",
                               title = "Forest frequency")
     }
   }
