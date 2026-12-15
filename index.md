@@ -80,35 +80,35 @@ Species composition, density, basal area, diversity and regeneration.
 [Explore Module
 1](https://ayersant-sys.github.io/NepInventory/articles/module1-user-guide.html)
 
-MODULE 02 · PLANNED
-
-### Growing Stock & Carbon
-
-Volume, biomass and carbon estimation.
-
-MODULE 03 · PARTIALLY IMPLEMENTED
+MODULE 02 · PARTIALLY IMPLEMENTED
 
 ### Inventory Adequacy & Precision
 
 Existing R precision tools; integrated workflow planned.
 
-MODULE 04 · PLANNED
+MODULE 03 · PLANNED
 
 ### Nepal Operational Plan
 
-Inventory summaries for forest management planning.
+Inventory summaries, growing stock, biomass and carbon for forest
+management planning.
 
-MODULE 05 · PLANNED
+MODULE 04 · PLANNED
 
 ### Environmental Gradients
 
 Relationships between forest attributes and environmental conditions.
 
-MODULE 06 · PLANNED
+MODULE 05 · PLANNED
 
 ### Statistical Analysis
 
 Guided statistical analysis of forest inventory data.
+
+Growing stock, biomass and carbon estimation within the planned
+operational plan module will use
+[nepalallometry](https://ayersant-sys.github.io/nepalallometry/) rather
+than duplicate its allometric equations.
 
 ## Installation
 
