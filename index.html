@@ -11,8 +11,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Tools for Forest Inventory Analysis in Nepal">
-<meta name="description" content="Provides tools for forest inventory analysis in Nepal, with an initial focus on post-inventory assessment of sampling intensity and statistical precision. The package summarizes plot-level forest attributes, calculates relative sampling error and confidence intervals, evaluates attribute-specific precision targets, compares observed sampling intensity with a user-specified benchmark, estimates plot requirements for alternative relative-error targets, and produces precision-versus-sample-size curves. Precision calculations are based on a simple random sampling variance estimator. For systematic inventories, this estimator is used as a practical approximation and should be interpreted accordingly. The package is designed to support additional forest inventory attributes, sampling designs, and Nepal-specific inventory workflows in future versions.">
-<meta property="og:description" content="Provides tools for forest inventory analysis in Nepal, with an initial focus on post-inventory assessment of sampling intensity and statistical precision. The package summarizes plot-level forest attributes, calculates relative sampling error and confidence intervals, evaluates attribute-specific precision targets, compares observed sampling intensity with a user-specified benchmark, estimates plot requirements for alternative relative-error targets, and produces precision-versus-sample-size curves. Precision calculations are based on a simple random sampling variance estimator. For systematic inventories, this estimator is used as a practical approximation and should be interpreted accordingly. The package is designed to support additional forest inventory attributes, sampling designs, and Nepal-specific inventory workflows in future versions.">
+<meta name="description" content="Provides tools for forest inventory analysis and resource assessment, with particular attention to Nepal's forestry context. Module 1 summarizes observed species composition, density, frequency, basal area, importance value, species diversity, stand structure and regeneration from long-form inventory data. It provides adaptive analysis, a graphical interface, and spreadsheet reporting. The existing equal-area plot-level workflow evaluates sampling intensity and statistical precision using a simple random sampling variance estimator; for systematic inventories this is a practical approximation. Additional modules are planned for future versions.">
+<meta property="og:description" content="Provides tools for forest inventory analysis and resource assessment, with particular attention to Nepal's forestry context. Module 1 summarizes observed species composition, density, frequency, basal area, importance value, species diversity, stand structure and regeneration from long-form inventory data. It provides adaptive analysis, a graphical interface, and spreadsheet reporting. The existing equal-area plot-level workflow evaluates sampling intensity and statistical precision using a simple random sampling variance estimator; for systematic inventories this is a practical approximation. Additional modules are planned for future versions.">
 <style>
 .navbar { background-color: #193e2e !important; }
 .navbar .nav-link, .navbar .navbar-brand, .navbar .navbar-text { color: #ffffff !important; }
@@ -55,6 +55,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json">
 </form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/ayersant-sys/NepInventory/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -192,7 +193,7 @@ Guided statistical analysis of forest inventory data.
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"ayersant-sys/NepInventory"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"shiny"</span>, <span class="st">"bslib"</span>, <span class="st">"DT"</span>, <span class="st">"readxl"</span>, <span class="st">"openxlsx"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">NepInventory</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ayersant-sys.github.io/NepInventory/">NepInventory</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/launch_nepinventory.html">launch_nepinventory</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -273,7 +274,7 @@ Guided statistical analysis of forest inventory data.
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Santosh Ayer.</p>
+  <p>Developed by Santosh Ayer, Kishor Prasad Bhatta.</p>
 </div>
 
 <div class="pkgdown-footer-right">

@@ -35,6 +35,7 @@
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/ayersant-sys/NepInventory/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
 
@@ -44,17 +45,31 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-
+      <small>Source: <a href="https://github.com/ayersant-sys/NepInventory/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="nepinventory-020">NepInventory 0.2.0<a class="anchor" aria-label="anchor" href="#nepinventory-020"></a></h2>
+<div class="section level3">
+<h3 id="module-structure-composition--diversity-0-2-0">Module 1: Structure, Composition &amp; Diversity<a class="anchor" aria-label="anchor" href="#module-structure-composition--diversity-0-2-0"></a></h3>
+<ul><li>Added an integrated long-form inventory workflow for trees, saplings and seedlings, with category-specific sampling areas and optional grouping variables.</li>
+<li>Added species composition, density, frequency, basal area, importance value, diversity, diameter and height structure, and regeneration summaries.</li>
+<li>Added <code><a href="../reference/structure_analysis.html">structure_analysis()</a></code> for adaptive analysis, with explanations for unsupported or skipped components.</li>
+<li>Added a Shiny graphical interface via <code><a href="../reference/launch_nepinventory.html">launch_nepinventory()</a></code>, with data readiness checks, visual summaries and Excel reporting.</li>
+<li>Added <code><a href="../reference/export_module1.html">export_module1()</a></code> for structured spreadsheet output and optional R-based plotting of available figures.</li>
+<li>Added numerical benchmark, regression, input validation and export tests.</li>
+<li>Added the documentation website, scientific equations, worked examples, user guide and troubleshooting resources.</li>
+<li>Additional modules are planned; this release focuses on Module 1.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="existing-inventory-precision-workflow-0-2-0">Existing inventory precision workflow<a class="anchor" aria-label="anchor" href="#existing-inventory-precision-workflow-0-2-0"></a></h3>
 <ul><li>Added direct input of <code>.csv</code>, <code>.xlsx</code>, and <code>.xls</code> inventory files to <code><a href="../reference/assess_inventory.html">assess_inventory()</a></code>.</li>
 <li>Forest area and fixed plot area can now be supplied as constant <code>forest_area_ha</code> and <code>plot_area_m2</code> columns in the input file.</li>
 <li>Sampling design can now be supplied as a constant <code>design</code> column (<code>srs</code> or <code>systematic</code>) in the input file.</li>
 <li>When <code>variables = NULL</code>, metadata columns are excluded automatically and remaining numeric plot-level attributes are assessed.</li>
 <li>CSV input uses base R; Excel input uses the optional <code>readxl</code> package.</li>
 </ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.3" id="nepinventory-013">NepInventory 0.1.3<a class="anchor" aria-label="anchor" href="#nepinventory-013"></a></h2>
 <ul><li>Corrected the default Nepal Community Forest sampling-intensity benchmark from 0.05% to 0.5%.</li>
@@ -74,7 +89,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Santosh Ayer.</p>
+  <p>Developed by Santosh Ayer, Kishor Prasad Bhatta.</p>
 </div>
 
 <div class="pkgdown-footer-right">

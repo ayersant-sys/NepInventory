@@ -2,6 +2,33 @@
 
 ## NepInventory 0.2.0
 
+### Module 1: Structure, Composition & Diversity
+
+- Added an integrated long-form inventory workflow for trees, saplings
+  and seedlings, with category-specific sampling areas and optional
+  grouping variables.
+- Added species composition, density, frequency, basal area, importance
+  value, diversity, diameter and height structure, and regeneration
+  summaries.
+- Added
+  [`structure_analysis()`](https://ayersant-sys.github.io/NepInventory/reference/structure_analysis.md)
+  for adaptive analysis, with explanations for unsupported or skipped
+  components.
+- Added a Shiny graphical interface via
+  [`launch_nepinventory()`](https://ayersant-sys.github.io/NepInventory/reference/launch_nepinventory.md),
+  with data readiness checks, visual summaries and Excel reporting.
+- Added
+  [`export_module1()`](https://ayersant-sys.github.io/NepInventory/reference/export_module1.md)
+  for structured spreadsheet output and optional R-based plotting of
+  available figures.
+- Added numerical benchmark, regression, input validation and export
+  tests.
+- Added the documentation website, scientific equations, worked
+  examples, user guide and troubleshooting resources.
+- Additional modules are planned; this release focuses on Module 1.
+
+### Existing inventory precision workflow
+
 - Added direct input of `.csv`, `.xlsx`, and `.xls` inventory files to
   [`assess_inventory()`](https://ayersant-sys.github.io/NepInventory/reference/assess_inventory.md).
 - Forest area and fixed plot area can now be supplied as constant
