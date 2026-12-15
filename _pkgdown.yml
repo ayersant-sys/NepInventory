@@ -67,3 +67,26 @@ articles:
   - module1-user-guide
   - module1-scientific-methods
   - module1-faq
+
+reference:
+- title: "Module 1: Structure, Composition & Diversity"
+  desc: "Functions for forest structure, species composition, diversity, regeneration and reporting."
+  contents:
+  - structure_analysis
+  - forest_structure
+  - forest_composition
+  - forest_density
+  - forest_frequency
+  - forest_basal_area
+  - forest_ivi
+  - forest_diversity
+  - forest_regeneration
+  - export_module1
+  - export_inventory_analysis
+  - plot.forest_structure_analysis
+# Preserve legacy precision functions in the package, but hide them from the reference index while Module 2 is planned.
+- title: internal
+  contents:
+  - assess_inventory
+  - precision_curve
+  - plot_precision_curve
