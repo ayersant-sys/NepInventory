@@ -80,3 +80,34 @@ required. The exact plot-source data and figure specifications are
 retained in `x$figure_data` and `x$figure_specs`.
 
 ## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+# Example inventory: three measured stems across two plots
+d <- data.frame(
+  plot_id = c("P1", "P1", "P2"),
+  species_name = c("Sal", "Schima", "Sal"),
+  plant_category = "Tree",
+  count = 1,
+  sample_plot_size_m2 = 500,
+  dbh_cm = c(25, 18, 30)
+)
+
+res <- structure_analysis(d)
+
+# Inspect the figures that can be drawn
+names(res$figure_specs)
+
+# Draw the first available figure
+plot(res)
+
+# Draw a particular figure and customize its appearance
+if (is.element("density", names(res$figure_specs))) {
+  plot(res, which = "density", col = "forestgreen", cex.names = 0.8)
+}
+
+if (is.element("basal_area", names(res$figure_specs))) {
+  plot(res, which = "basal_area")
+}
+} # }
+```
