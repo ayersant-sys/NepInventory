@@ -4,6 +4,13 @@
 standardize and improve the reproducibility of forest inventory
 analysis, with particular attention to Nepal’s forestry context.
 
+![Illustrative landscape of Nepal’s forested hills, with forestry
+researchers collecting tree
+measurements](reference/figures/nepinventory-forest-landscape.webp)
+
+*AI-generated conceptual illustration of forest inventory in Nepal; not
+a photograph of a specific field site.*
+
 ## Motivation behind NepInventory
 
 > “As a forestry student and later as a researcher, I often found myself
@@ -56,17 +63,6 @@ Explicit equations, assumptions, references and limitations.
 Consistent workflows from raw measurements to final results.
 
 ## Forest inventory and resource assessment
-
-![Conceptual illustration of forest structure, density, basal area,
-species composition, diversity and regeneration in NepInventory Module
-1](reference/figures/module1-forest-structure.webp)
-
-Conceptual illustration of forest structure, density, basal area,
-species composition, diversity and regeneration in NepInventory Module 1
-
-*Conceptual illustration of Module 1 analytical components, generated
-for NepInventory using AI. The example plot size and charts do not
-represent observed inventory results or a prescribed sampling design.*
 
 Module 1 provides an integrated workflow for:
 
