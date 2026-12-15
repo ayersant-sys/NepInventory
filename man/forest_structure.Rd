@@ -4,7 +4,13 @@
 \alias{forest_structure}
 \title{Forest stand-structure analysis}
 \usage{
-forest_structure(data, by = NULL, plant_category = NULL, dbh_breaks = NULL, dbh_width = 10)
+forest_structure(
+  data,
+  by = NULL,
+  plant_category = NULL,
+  dbh_breaks = NULL,
+  dbh_width = 10
+)
 }
 \arguments{
 \item{data}{A long-form NepInventory dataset or file path.}
