@@ -145,7 +145,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
         shiny::fluidRow(
           module_card(1, "Forest Structure, Composition & Diversity", "Species composition, density, basal area, diversity, diameter structure and regeneration.", TRUE),
           module_card(2, "Community Forest Operational Planning", "Inventory summaries, growing stock, biomass and carbon estimation to support community forest operational planning in Nepal."),
-          module_card(3, "Forest–Environment Relationships", "Relationships between forest structure, species composition, regeneration and environmental gradients.")),
+          module_card(3, "Forest\u2013Environment Relationships", "Relationships between forest structure, species composition, regeneration and environmental gradients.")),
         shiny::fluidRow(
           module_card(4, "Statistical Analysis & Modelling", "Guided statistical comparisons, hypothesis testing, regression and modelling of forest inventory data."),
           module_card(5, "Inventory Adequacy & Sampling Precision", "Sampling intensity, inventory precision, uncertainty and sample size assessment."),
