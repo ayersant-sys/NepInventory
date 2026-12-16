@@ -140,12 +140,12 @@ Imagine two equal-area plots:
 
 **Plot-level mean DBH** gives each valid plot equal weight:
 
-\$ =20; \$
+**(30 + 10) / 2 = 20 cm**
 
 **Pooled-stem mean DBH** gives each measured stem equal weight
 (accounting for the recorded stem count):
 
-\$ =14; \$
+**(2 × 30 + 8 × 10) / (2 + 8) = 14 cm**
 
 The first result describes the average plot; the second describes the
 average measured tree. Neither replaces the other. The same distinction
