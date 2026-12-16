@@ -31,6 +31,10 @@ if (identical(Sys.getenv("GITHUB_ACTIONS"), "true") &&
     p2 <- launch_nepinventory()
     stopifnot(p2$get_pid() == p$get_pid(), length(urls) == 2,
               identical(urls[1], urls[2]))
+    # Interrupt the event loop, allowing the child to exit and write coverage.
+    p$interrupt()
+    p$wait(10000)
+    stopifnot(!p$is_alive())
   }
   test_background()
 }

@@ -42,3 +42,33 @@ if (requireNamespace("openxlsx",quietly=TRUE)) {
   stopifnot(any(grepl("Not generated", unlist(message_sheet), fixed=TRUE)))
   unlink(p)
 }
+
+# Explicit sampled but empty plots are zeros, not missing observations.
+empty <- d
+empty$count <- 0
+empty$species_name <- NA_character_
+empty$dbh_cm <- NA_real_
+empty$height_m <- NA_real_
+den <- forest_density(empty)
+eq(den$result$total$mean_density_ha, 0)
+stopifnot(is.null(den$result$by_taxon), length(capture.output(print(den))) > 0)
+ba <- forest_basal_area(empty)
+eq(ba$result$total$mean_basal_area_ha, 0)
+stopifnot(is.null(ba$result$by_taxon), nrow(ba$tree_data) == 0)
+st <- forest_structure(empty, dbh_breaks = c(0,10,20))
+eq(st$dbh_class_analysis$total$summary$mean_density_ha,c(0,0))
+eq(st$dbh_class_analysis$total$summary$mean_basal_area_ha,c(0,0))
+stopifnot(all(is.na(st$dbh_class_analysis$total$summary$relative_density_pct)))
+z <- d
+z$sample_plot_size_m2[1] <- NA_real_
+expect_error(forest_basal_area(z), "Missing sample plot area")
+z <- d
+z$sample_plot_size_m2[1] <- 400
+expect_error(forest_basal_area(z), "constant across plots")
+expect_error(forest_density(d, by=1),"character vector")
+expect_error(forest_density(d[setdiff(names(d),"plant_category")], plant_category="Tree"),"not supplied")
+z <- d; z$plant_category <- NA_character_
+expect_error(forest_regeneration(z),"non-missing")
+q <- assess_inventory(data.frame(v=c(10,12)), forest_area_ha=100, plot_area_m2=500)
+stopifnot(q$design == "srs", !q$inventory$guideline_met)
+stopifnot(any(grepl("NOT MET", capture.output(print(q)), fixed=TRUE)))

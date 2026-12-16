@@ -20,12 +20,16 @@ if (all(vapply(c("shiny", "bslib", "DT", "openxlsx", "readxl"),
     session$setInputs(source = "demo", category = "", width = 10,
                       chart = "Density", visual_category = "", open_module1 = 1)
     stopifnot(is.null(inventory_source()), is.null(result()))
+    stopifnot(nrow(utils::read.csv(output$example_inventory)) == 12,
+              nrow(utils::read.csv(output$template)) == 3)
     for (i in seq_along(files)) {
       session$setInputs(demo = files[i], load_demo = i)
       stopifnot(identical(inventory_source()$name, files[i]),
                 is.data.frame(raw()), !inherits(prepared(), "error"),
                 nrow(prepared()$records) > 0)
       stopifnot(nrow(raw()) == nrow(readxl::read_excel(system.file("extdata", files[i], package = "NepInventory"))))
+      stopifnot(identical(unname(tools::md5sum(output$download_demo)),
+                          unname(tools::md5sum(system.file("extdata", files[i], package = "NepInventory")))))
     }
     session$setInputs(source = "upload", inventory = list(name = "inventory.csv", datapath = csv),
                       groups = "group_type")
@@ -51,9 +55,16 @@ if (all(vapply(c("shiny", "bslib", "DT", "openxlsx", "readxl"),
               !is.null(output$availability), !is.null(output$results),
               !is.null(output$overview), !is.null(output$validation),
               !is.null(output$download_ui))
+    stopifnot(identical(unname(tools::md5sum(output$download)), unname(tools::md5sum(workbook()))))
+    previous <- workbook()
+    session$setInputs(category = "Tree")
+    session$setInputs(run = 2)
+    stopifnot(is.null(failure()), inherits(result(), "forest_structure_analysis"),
+              all(result()$analyses$density$result$total$plant_category == "Tree"))
+    unlink(previous)
     previous <- workbook()
     session$setInputs(inventory = list(name = "bad.csv", datapath = bad))
-    session$setInputs(run = 2)
+    session$setInputs(run = 3)
     stopifnot(inherits(prepared(), "error"), is.null(result()), !is.null(failure()),
               grepl("plot_id", failure(), fixed = TRUE))
     unlink(previous)
