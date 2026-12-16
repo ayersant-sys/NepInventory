@@ -4,8 +4,6 @@
 
 **Current version: 0.2.1**
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25263663.svg)](https://doi.org/10.5281/zenodo.25263663)
-
 ## Motivation behind NepInventory
 
 > “As a forestry student, especially when I was a beginner in forest inventory analysis, I often found myself overwhelmed by the different sources, formulas, guidelines and calculation procedures. I always felt the need for a common platform where these methods and calculations could be brought together, not only to simplify the analysis but also to help users understand what they are calculating and why.”
