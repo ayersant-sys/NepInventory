@@ -5,6 +5,7 @@ template:
   math-rendering: katex
   includes:
     in_header: |
+      <meta name="google-site-verification" content="cYMXGsjSrmxq5Y-Ev1PhPfpXck4mf0yPrQttVXEzrqI" />
       <style>
       .navbar { background-color: #193e2e !important; }
       .navbar .nav-link, .navbar .navbar-brand, .navbar .navbar-text { color: #ffffff !important; }
