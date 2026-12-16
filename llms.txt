@@ -204,24 +204,6 @@ inventory template is also available for users preparing their own data.
 - [Help &
   Troubleshooting](https://ayersant-sys.github.io/NepInventory/articles/module1-faq.html)
 
-## Existing precision assessment
-
-The original plot-level precision workflow remains supported through
-[`assess_inventory()`](https://ayersant-sys.github.io/NepInventory/reference/assess_inventory.md).
-It evaluates sampling intensity and statistical precision separately,
-using SRS variance or an explicit SRS approximation for systematic
-inventories.
-
-``` r
-
-result <- assess_inventory("inventory.csv")
-result$summary
-plot_precision_curve(result, "volume_ha")
-```
-
-This workflow requires one row per equal-area plot, unlike the long-form
-Module 1 input.
-
 ## Developers
 
 Santosh Ayer and Kishor Prasad Bhatta.

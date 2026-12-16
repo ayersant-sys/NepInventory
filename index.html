@@ -270,16 +270,6 @@ Guided statistical analysis of forest inventory data.
 </ul>
 </div>
 <div class="section level2">
-<h2 id="existing-precision-assessment">Existing precision assessment<a class="anchor" aria-label="anchor" href="#existing-precision-assessment"></a>
-</h2>
-<p>The original plot-level precision workflow remains supported through <code><a href="reference/assess_inventory.html">assess_inventory()</a></code>. It evaluates sampling intensity and statistical precision separately, using SRS variance or an explicit SRS approximation for systematic inventories.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/assess_inventory.html">assess_inventory</a></span><span class="op">(</span><span class="st">"inventory.csv"</span><span class="op">)</span></span>
-<span><span class="va">result</span><span class="op">$</span><span class="va">summary</span></span>
-<span><span class="fu"><a href="reference/plot_precision_curve.html">plot_precision_curve</a></span><span class="op">(</span><span class="va">result</span>, <span class="st">"volume_ha"</span><span class="op">)</span></span></code></pre></div>
-<p>This workflow requires one row per equal-area plot, unlike the long-form Module 1 input.</p>
-</div>
-<div class="section level2">
 <h2 id="developers">Developers<a class="anchor" aria-label="anchor" href="#developers"></a>
 </h2>
 <p>Santosh Ayer and Kishor Prasad Bhatta.</p>
