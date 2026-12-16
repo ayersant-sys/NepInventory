@@ -16,7 +16,7 @@ structure_analysis(data, by = NULL, plant_category = NULL, dbh_width = 10)
 \item{dbh_width}{Positive diameter class width in cm.}
 }
 \value{
-An object of class \code{forest_structure_analysis}.
+An object of class `forest_structure_analysis`.
 }
 \description{
 Runs every Module 1 analysis supported by the supplied one-sheet inventory.
@@ -27,6 +27,6 @@ adaptive rather than failing as a whole.
 \details{
 In addition to the component analysis objects, the returned object contains
 consolidated tables, exact figure-source data, plotting specifications, and
-deterministic written results. These outputs are designed to feed Excel
-and GUI layers without recalculating the underlying forest metrics.
+deterministic written results. These outputs are designed to feed future
+Excel and GUI layers without recalculating the underlying forest metrics.
 }

@@ -1,8 +1,66 @@
+# Internal state for the local GUI process.
+.nepinventory_gui <- new.env(parent = emptyenv())
+
 #' Launch the NepInventory graphical interface
-#' @param launch.browser Open the application in a browser.
-#' @return Invisibly, the Shiny application result.
+#' @param launch.browser Open the application in a browser. If FALSE,
+#'   run in the foreground without opening a browser.
+#' @return Invisibly, the background process when launched in a browser,
+#'   or the Shiny application result in foreground mode.
+#' @details The default launch keeps the R console available. Closing the
+#'   last connected browser tab stops the local server after a short delay.
 #' @export
 launch_nepinventory <- function(launch.browser = TRUE) {
+  for (pkg in c("shiny", "bslib", "DT", "openxlsx")) {
+    if (!requireNamespace(pkg, quietly = TRUE))
+      stop("Install the optional package: ", pkg, call. = FALSE)
+  }
+  if (!isTRUE(launch.browser))
+    return(invisible(.run_nepinventory(launch.browser = FALSE)))
+
+  for (pkg in c("callr", "httpuv", "later")) {
+    if (!requireNamespace(pkg, quietly = TRUE))
+      stop("Install the optional package: ", pkg, call. = FALSE)
+  }
+  state <- .nepinventory_gui
+  if (!is.null(state$process) && state$process$is_alive()) {
+    utils::browseURL(state$url)
+    return(invisible(state$process))
+  }
+  if (!is.null(state$log)) unlink(state$log)
+  port <- httpuv::randomPort()
+  url <- sprintf("http://127.0.0.1:%d", port)
+  log <- tempfile("nepinventory-", fileext = ".log")
+  process <- callr::r_bg(function(port) {
+    run <- utils::getFromNamespace(".run_nepinventory", "NepInventory")
+    run(launch.browser = FALSE, port = port, auto_stop = TRUE)
+  }, args = list(port = port), supervise = TRUE,
+  stdout = log, stderr = "2>&1")
+  ready <- FALSE
+  on.exit(if (!ready && process$is_alive()) process$kill(), add = TRUE)
+  deadline <- Sys.time() + 30
+  repeat {
+    if (!process$is_alive()) break
+    lines <- if (file.exists(log)) readLines(log, warn = FALSE) else character()
+    if (any(grepl(paste0("Listening on ", url), lines, fixed = TRUE))) {
+      ready <- TRUE
+      break
+    }
+    if (Sys.time() >= deadline) break
+    Sys.sleep(0.1)
+  }
+  if (!ready) {
+    details <- if (file.exists(log)) paste(utils::tail(readLines(log, warn = FALSE), 10), collapse = "\n") else ""
+    stop("NepInventory GUI could not start.\n", details, call. = FALSE)
+  }
+  state$process <- process
+  state$url <- url
+  state$log <- log
+  utils::browseURL(url)
+  invisible(process)
+}
+
+.run_nepinventory <- function(launch.browser = FALSE, port = NULL,
+                              auto_stop = FALSE) {
   for (pkg in c("shiny", "bslib", "DT", "openxlsx")) {
     if (!requireNamespace(pkg, quietly = TRUE))
       stop("Install the optional package: ", pkg, call. = FALSE)
@@ -17,6 +75,9 @@ launch_nepinventory <- function(launch.browser = TRUE) {
       if (available) shiny::actionButton("open_module1", "Open module", class = "btn-primary")
       else shiny::tags$span(class = "ni-planned", shiny::icon("lock"), " Coming soon")))
   }
+  demo_files <- c("Type 1 - Single group (e.g., a forest)" = "Synthetic_01_Single_Forest.xlsx",
+    "Type 2 - Two groups (e.g., thinned and control)" = "Synthetic_02_Thinned_Control.xlsx",
+    "Type 3 - Multiple groups (e.g., elevation classes)" = "Synthetic_03_Elevation_Gradient.xlsx")
   ui <- shiny::fluidPage(
     theme = bslib::bs_theme(version = 5, primary = "#246343"),
     shiny::tags$head(shiny::tags$style(shiny::HTML("
@@ -85,7 +146,13 @@ launch_nepinventory <- function(launch.browser = TRUE) {
     shiny::sidebarLayout(
       shiny::sidebarPanel(
         shiny::div(class = "ni-step", "01 / Inventory input"),
-        shiny::fileInput("inventory", "Upload inventory", accept = c(".csv", ".xlsx", ".xls")),
+        shiny::conditionalPanel("input.source === 'upload'", shiny::fileInput("inventory", "Upload inventory", accept = c(".csv", ".xlsx", ".xls"))),
+        shiny::radioButtons("source", "Data source", choices = c("Upload inventory" = "upload", "Demonstration data" = "demo")),
+        shiny::conditionalPanel("input.source === 'demo'",
+          shiny::selectInput("demo", "Inventory data type", choices = demo_files),
+          shiny::actionButton("load_demo", "Load demo data"),
+          shiny::downloadButton("download_demo", "Download sample dataset"),
+          shiny::p(class = "ni-help", "Synthetic data for demonstration only.")),
         shiny::downloadButton("template", "Download CSV template"),
         shiny::hr(),
         shiny::div(class = "ni-step", "02 / Analysis settings"),
@@ -125,7 +192,21 @@ launch_nepinventory <- function(launch.browser = TRUE) {
     shiny::div(class = "ni-footer", "NepInventory | Santosh Ayer & Kishor Prasad Bhatta | ",
       shiny::tags$a(href = "https://github.com/ayersant-sys/NepInventory", target = "_blank", rel = "noopener noreferrer", "GitHub"))
   )
+  active_sessions <- 0L
+  session_generation <- 0L
   server <- function(input, output, session) {
+    if (auto_stop) {
+      active_sessions <<- active_sessions + 1L
+      session_generation <<- session_generation + 1L
+      session$onSessionEnded(function() {
+        active_sessions <<- active_sessions - 1L
+        generation <- session_generation
+        later::later(function() {
+          if (active_sessions == 0L && session_generation == generation)
+            shiny::stopApp()
+        }, delay = 5)
+      })
+    }
     shiny::observeEvent(input$open_module1, shiny::updateTabsetPanel(session, "main_navigation", selected = "module1"))
     output$example_inventory <- shiny::downloadHandler(filename = function() "NepInventory_example.csv",
       content = function(file) {
@@ -141,18 +222,45 @@ launch_nepinventory <- function(launch.browser = TRUE) {
     result <- shiny::reactiveVal(NULL)
     workbook <- shiny::reactiveVal(NULL)
     failure <- shiny::reactiveVal(NULL)
+    active_demo <- shiny::reactiveVal(NULL)
+    demo_path <- function(name) {
+      stopifnot(name %in% unname(demo_files))
+      path <- system.file("extdata", name, package = "NepInventory")
+      if (!nzchar(path)) stop("Demo file not found. Reinstall NepInventory.")
+      path
+    }
+    shiny::observeEvent(input$load_demo, {
+      active_demo(input$demo)
+      shiny::updateTabsetPanel(session, "tabs", selected = "Data input")
+    })
+    output$download_demo <- shiny::downloadHandler(filename = function() input$demo,
+      content = function(file) { if (!file.copy(demo_path(input$demo), file, overwrite = TRUE)) stop("Download failed.") })
+    inventory_source <- shiny::reactive({
+      if (identical(input$source, "demo")) {
+        name <- active_demo()
+        if (is.null(name)) return(NULL)
+        return(list(name = name, datapath = demo_path(name)))
+      }
+      input$inventory
+    })
     raw <- shiny::reactive({
-      shiny::req(input$inventory)
-      ext <- tolower(tools::file_ext(input$inventory$name))
-      path <- input$inventory$datapath
+      src <- inventory_source()
+      shiny::req(src)
+      ext <- tolower(tools::file_ext(src$name))
+      path <- src$datapath
       if (ext == "csv") return(utils::read.csv(path, stringsAsFactors = FALSE, check.names = FALSE))
       if (!ext %in% c("xlsx", "xls")) stop("Upload a CSV or Excel file.")
       if (!requireNamespace("readxl", quietly = TRUE)) stop("Install readxl to import Excel files.")
       as.data.frame(readxl::read_excel(path))
     })
     prepared <- shiny::reactive(tryCatch(.prepare_longform_inventory(raw()), error = function(e) e))
-    shiny::observeEvent(input$inventory, {
+    shiny::observeEvent(inventory_source(), {
       result(NULL); workbook(NULL); failure(NULL)
+      if (is.null(inventory_source())) {
+        shiny::updateSelectizeInput(session, "groups", choices = character(), selected = character())
+        shiny::updateSelectInput(session, "category", choices = c("All categories" = ""))
+        return()
+      }
       p <- prepared()
       if (inherits(p, "error")) {
         shiny::updateSelectizeInput(session, "groups", choices = character(), selected = character())
@@ -162,21 +270,22 @@ launch_nepinventory <- function(launch.browser = TRUE) {
         cats <- sort(unique(stats::na.omit(p$records$plant_category)))
         shiny::updateSelectInput(session, "category", choices = c("All categories" = "", cats), selected = "")
       }
-    })
+    }, ignoreNULL = FALSE)
     output$overview <- shiny::renderUI({
-      if (is.null(input$inventory)) return(shiny::p("No inventory uploaded yet."))
+      if (is.null(inventory_source())) return(shiny::p("Upload an inventory or load demo data."))
       p <- prepared()
       if (inherits(p, "error")) return(shiny::p("Review the Data Quality & Readiness tab to correct the input."))
       kpi <- function(label, value) shiny::column(3, shiny::div(class = "ni-kpi", shiny::tags$small(label), shiny::strong(value)))
+      shiny::tagList(shiny::p(paste("Active inventory:", inventory_source()$name)),
       shiny::fluidRow(kpi("Records", nrow(p$records)), kpi("Sampled plots", nrow(p$plots)),
         kpi("Species recorded", length(unique(stats::na.omit(p$records$species_name)))),
-        kpi("Grouping variables", length(p$group_columns)))
+        kpi("Grouping variables", length(p$group_columns))))
     })
     output$preview <- DT::renderDT({
       DT::datatable(raw(), options = list(scrollX = TRUE, pageLength = 10), rownames = FALSE)
     })
     output$validation <- shiny::renderUI({
-      if (is.null(input$inventory)) return(shiny::div(class = "alert alert-secondary", "Upload an inventory to begin checking data quality."))
+      if (is.null(inventory_source())) return(shiny::div(class = "alert alert-secondary", "Upload an inventory to begin checking data quality."))
       p <- prepared()
       if (inherits(p, "error")) return(shiny::div(class = "alert alert-danger",
         shiny::strong("Input error: correction required"), shiny::p(conditionMessage(p))))
@@ -184,7 +293,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
         shiny::p(paste(nrow(p$records), "records across", nrow(p$plots), "sampled plots. Analysis-specific requirements still apply.")))
     })
     output$quality_notes <- DT::renderDT({
-      shiny::req(input$inventory)
+      shiny::req(inventory_source())
       p <- prepared()
       shiny::validate(shiny::need(!inherits(p, "error"), "Correct the input error first."))
       d <- p$records
@@ -204,7 +313,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
       DT::datatable(z, rownames = FALSE, options = list(dom = "t", paging = FALSE, scrollX = TRUE))
     })
     output$availability <- DT::renderDT({
-      shiny::req(input$inventory)
+      shiny::req(inventory_source())
       p <- prepared()
       shiny::validate(shiny::need(!inherits(p, "error"), "Correct input errors first."))
       a <- p$availability$analyses
@@ -219,6 +328,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
         "Status", color = DT::styleEqual(c("Potentially available", "Requirements not detected"), c("#246343", "#805500")))
     })
     shiny::observeEvent(input$run, {
+      shiny::req(inventory_source())
       result(NULL); workbook(NULL); failure(NULL)
       p <- prepared()
       if (inherits(p, "error")) { failure(conditionMessage(p)); shiny::updateTabsetPanel(session, "tabs", selected = "quality"); return() }
@@ -324,5 +434,11 @@ launch_nepinventory <- function(launch.browser = TRUE) {
         dbh_cm = c(25,NA,NA), height_m = c(15,NA,NA)), file, row.names = FALSE, na = ""))
     session$onSessionEnded(function() { if (!is.null(workbook())) unlink(workbook()) })
   }
-  shiny::runApp(shiny::shinyApp(ui, server), launch.browser = launch.browser)
+  app <- shiny::shinyApp(ui, server, onStart = function() {
+    if (auto_stop) later::later(function() {
+      if (session_generation == 0L) shiny::stopApp()
+    }, delay = 120)
+  })
+  shiny::runApp(app, launch.browser = launch.browser, host = "127.0.0.1",
+                port = port)
 }

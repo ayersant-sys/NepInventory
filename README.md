@@ -2,6 +2,8 @@
 
 **NepInventory** is an extensible R package developed to simplify, standardize and improve the reproducibility of forest inventory analysis, with particular attention to Nepal's forestry context.
 
+**Current version: 0.2.1**
+
 ## Motivation behind NepInventory
 
 > “As a forestry student, especially when I was a beginner in forest inventory analysis, I often found myself overwhelmed by the different sources, formulas, guidelines and calculation procedures. I always felt the need for a common platform where these methods and calculations could be brought together, not only to simplify the analysis but also to help users understand what they are calculating and why.”
@@ -52,13 +54,37 @@ Growing stock, biomass and carbon estimation within the planned operational plan
 
 ## Installation
 
+Install NepInventory and its graphical interface dependencies from R:
+
 ```r
 install.packages("remotes")
-remotes::install_github("ayersant-sys/NepInventory")
-install.packages(c("shiny", "bslib", "DT", "readxl", "openxlsx"))
+remotes::install_github("ayersant-sys/NepInventory", dependencies = TRUE)
+```
+
+## Launch the graphical interface
+
+```r
 library(NepInventory)
 launch_nepinventory()
 ```
+
+The GUI opens automatically in your default web browser and runs locally in a background R process. You can continue using the R console while performing inventory analysis in the GUI. No separate server commands are required.
+
+To close the GUI, simply close its browser tab. The server shuts down shortly after the last connected tab is closed. Run `launch_nepinventory()` again whenever you need it.
+
+## Practice with demonstration datasets
+
+Three synthetic Excel datasets are included with the package:
+
+| Dataset | Example application |
+| --- | --- |
+| Type 1 – Single group | Inventory of a single forest |
+| Type 2 – Two groups | Comparison of thinned and control stands |
+| Type 3 – Multiple groups | Comparison across elevation classes |
+
+In Module 1, select **Demonstration data** as the data source, choose a dataset and click **Load demo data**. You can also download the selected Excel dataset to explore its structure or practice analysis in R.
+
+The demonstration datasets follow the same analysis workflow as uploaded inventories. They are synthetic and are intended for learning and testing, not for scientific inference about real forests. A CSV inventory template is also available for users preparing their own data.
 
 ## Documentation
 

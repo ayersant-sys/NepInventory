@@ -7,11 +7,17 @@
 launch_nepinventory(launch.browser = TRUE)
 }
 \arguments{
-\item{launch.browser}{Open the application in a browser.}
+\item{launch.browser}{Open the application in a browser. If FALSE,
+run in the foreground without opening a browser.}
 }
 \value{
-Invisibly, the Shiny application result.
+Invisibly, the background process when launched in a browser,
+  or the Shiny application result in foreground mode.
 }
 \description{
-Launch the NepInventory graphical interface.
+Launch the NepInventory graphical interface
+}
+\details{
+The default launch keeps the R console available. Closing the
+  last connected browser tab stops the local server after a short delay.
 }

@@ -1,3 +1,13 @@
+# NepInventory 0.2.1
+
+## New features
+
+- Added three synthetic forest inventory datasets for demonstration and practice.
+- Added direct downloading and loading of demonstration datasets within the GUI.
+- Enabled background GUI execution, allowing users to continue working in the R console.
+- Added automatic browser opening and server shutdown when the GUI is closed.
+- Added automatic port selection and duplicate server prevention.
+
 # NepInventory 0.2.0
 
 ## Module 1: Structure, Composition & Diversity
