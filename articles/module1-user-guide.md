@@ -67,10 +67,14 @@ merely to satisfy validation.
     CSV template.
 3.  Review Data Quality & Readiness. Basic validation does not establish
     field accuracy or representativeness.
-4.  Select grouping variables, vegetation category and diameter class
-    width (default 10 cm).
+4.  For uploaded data, select grouping variables (columns beginning with
+    `group_`), vegetation category and diameter class width (default 10
+    cm). The two- and three-group demonstrations automatically use
+    `group_id` unless you choose to pool all groups.
 5.  Run analysis. Inspect completed and skipped components.
-6.  Explore visual summaries and download Excel tables.
+6.  Use **Display group** in Results and Visual summary to view an
+    individual group or all groups. Excel downloads retain all analyzed
+    groups.
 
 ## R workflow
 
