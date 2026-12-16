@@ -133,8 +133,8 @@
   if (!is.null(analyses$stand_structure$dbh_classes)) {
     z <- analyses$stand_structure$dbh_classes
     class_col <- c("dbh_class", "DBH_class", "class")[c("dbh_class", "DBH_class", "class") %in% names(z)][1]
-    count_col <- c("count", "n", "stems")[c("count", "n", "stems") %in% names(z)][1]
-    if (length(class_col) && length(count_col)) {
+    count_col <- c("stem_count", "count", "n", "stems")[c("stem_count", "count", "n", "stems") %in% names(z)][1]
+    if (!is.na(class_col) && !is.na(count_col)) {
       specs$dbh_structure <- list(type = "bar", data = z, x = class_col,
                                   y = count_col, xlab = "DBH class",
                                   ylab = "Count", title = "DBH structure")

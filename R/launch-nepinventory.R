@@ -61,6 +61,13 @@ launch_nepinventory <- function(launch.browser = TRUE) {
 
 .run_nepinventory <- function(launch.browser = FALSE, port = NULL,
                               auto_stop = FALSE) {
+  app <- .nepinventory_app(auto_stop = auto_stop)
+  shiny::runApp(app, launch.browser = launch.browser, host = "127.0.0.1",
+                port = port)
+}
+
+# Construct the app separately so its server can be tested without a browser.
+.nepinventory_app <- function(auto_stop = FALSE) {
   for (pkg in c("shiny", "bslib", "DT", "openxlsx")) {
     if (!requireNamespace(pkg, quietly = TRUE))
       stop("Install the optional package: ", pkg, call. = FALSE)
@@ -439,6 +446,5 @@ launch_nepinventory <- function(launch.browser = TRUE) {
       if (session_generation == 0L) shiny::stopApp()
     }, delay = 120)
   })
-  shiny::runApp(app, launch.browser = launch.browser, host = "127.0.0.1",
-                port = port)
+  app
 }
