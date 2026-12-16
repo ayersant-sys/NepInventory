@@ -8,16 +8,19 @@ records.
 
 ## Installation and launch
 
+Follow the [installation and update
+instructions](https://ayersant-sys.github.io/NepInventory/#installation-and-usage)
+to install the package and its GUI dependencies.
+
 ``` r
 
-# Install from GitHub
-remotes::install_github("ayersant-sys/NepInventory")
 library(NepInventory)
 launch_nepinventory()
 ```
 
-Install optional GUI and spreadsheet dependencies with
-`install.packages(c("shiny", "bslib", "DT", "readxl", "openxlsx"))`.
+From version 0.2.1, the GUI runs in your default browser without
+blocking the R console. Close the browser tab to exit; the local server
+stops shortly after the last connected tab is closed.
 
 ## Prepare one inventory sheet
 
@@ -59,8 +62,9 @@ merely to satisfy validation.
 ## GUI workflow
 
 1.  Open Module 1: Structure, Composition & Diversity.
-2.  Upload CSV or Excel data (first worksheet), or download the example
-    template.
+2.  Upload CSV or Excel data (first worksheet), load one of the three
+    synthetic demonstration datasets, or download a sample dataset or
+    CSV template.
 3.  Review Data Quality & Readiness. Basic validation does not establish
     field accuracy or representativeness.
 4.  Select grouping variables, vegetation category and diameter class

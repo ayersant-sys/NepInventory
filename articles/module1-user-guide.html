@@ -86,13 +86,15 @@ inventory records.</p>
 <div class="section level2">
 <h2 id="installation-and-launch">Installation and launch<a class="anchor" aria-label="anchor" href="#installation-and-launch"></a>
 </h2>
+<p>Follow the <a href="https://ayersant-sys.github.io/NepInventory/#installation-and-usage">installation
+and update instructions</a> to install the package and its GUI
+dependencies.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Install from GitHub</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"ayersant-sys/NepInventory"</span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ayersant-sys.github.io/NepInventory/">NepInventory</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ayersant-sys.github.io/NepInventory/">NepInventory</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/launch_nepinventory.html">launch_nepinventory</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>Install optional GUI and spreadsheet dependencies with
-<code>install.packages(c("shiny", "bslib", "DT", "readxl", "openxlsx"))</code>.</p>
+<p>From version 0.2.1, the GUI runs in your default browser without
+blocking the R console. Close the browser tab to exit; the local server
+stops shortly after the last connected tab is closed.</p>
 </div>
 <div class="section level2">
 <h2 id="prepare-one-inventory-sheet">Prepare one inventory sheet<a class="anchor" aria-label="anchor" href="#prepare-one-inventory-sheet"></a>
@@ -238,7 +240,8 @@ areas merely to satisfy validation.</p>
 </h2>
 <ol style="list-style-type: decimal">
 <li>Open Module 1: Structure, Composition &amp; Diversity.</li>
-<li>Upload CSV or Excel data (first worksheet), or download the example
+<li>Upload CSV or Excel data (first worksheet), load one of the three
+synthetic demonstration datasets, or download a sample dataset or CSV
 template.</li>
 <li>Review Data Quality &amp; Readiness. Basic validation does not
 establish field accuracy or representativeness.</li>

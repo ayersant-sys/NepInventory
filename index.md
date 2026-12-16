@@ -113,17 +113,42 @@ operational plan module will use
 [nepalallometry](https://ayersant-sys.github.io/nepalallometry/) rather
 than duplicate its allometric equations.
 
-## Installation
+## Installation and usage
 
-Install NepInventory and its graphical interface dependencies from R:
+### For new users
+
+Run the following commands in R to install NepInventory and all optional
+GUI and spreadsheet dependencies:
 
 ``` r
 
 install.packages("remotes")
-remotes::install_github("ayersant-sys/NepInventory", dependencies = TRUE)
+
+remotes::install_github(
+  "ayersant-sys/NepInventory",
+  dependencies = TRUE,
+  upgrade = "never"
+)
 ```
 
-## Launch the graphical interface
+### For existing users
+
+Close the GUI and restart your R session before updating. If you do not
+already have the `remotes` package, install it using the command above.
+
+``` r
+
+remotes::install_github(
+  "ayersant-sys/NepInventory",
+  dependencies = TRUE,
+  upgrade = "never",
+  force = TRUE
+)
+```
+
+This also installs any missing GUI dependencies.
+
+### Launch the graphical interface
 
 ``` r
 
@@ -131,15 +156,25 @@ library(NepInventory)
 launch_nepinventory()
 ```
 
-The GUI opens automatically in your default web browser and runs locally
-in a background R process. You can continue using the R console while
-performing inventory analysis in the GUI. No separate server commands
-are required.
+Since version 0.2.1, the GUI opens automatically in your default web
+browser and runs locally in a background R process. You can continue
+using the R console while performing inventory analysis in the GUI.
 
 To close the GUI, simply close its browser tab. The server shuts down
 shortly after the last connected tab is closed. Run
 [`launch_nepinventory()`](https://ayersant-sys.github.io/NepInventory/reference/launch_nepinventory.md)
 again whenever you need it.
+
+### Check your installed version (optional)
+
+``` r
+
+packageVersion("NepInventory")
+```
+
+**Note:** Installation is required only once or when updating to a newer
+version. In subsequent R sessions, simply load NepInventory and launch
+the GUI.
 
 ## Practice with demonstration datasets
 
