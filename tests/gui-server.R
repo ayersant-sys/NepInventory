@@ -30,10 +30,44 @@ if (all(vapply(c("shiny", "bslib", "DT", "openxlsx", "readxl"),
       stopifnot(nrow(raw()) == nrow(readxl::read_excel(system.file("extdata", files[i], package = "NepInventory"))))
       stopifnot(identical(unname(tools::md5sum(output$download_demo)),
                           unname(tools::md5sum(system.file("extdata", files[i], package = "NepInventory")))))
+      expected_by <- list(character(), "group_treatment", "group_elevation")[[i]]
+      expected_levels <- list(character(), c("Control", "Thinned"), c("Higher", "Lower", "Middle"))[[i]]
+      # Run immediately after loading the demo, without selecting grouping manually.
+      stopifnot(identical(analysis_groups(), expected_by))
+      session$setInputs(run = i, chart = "Density", sheet = "02_Forest_Summary")
+      stopifnot(is.null(failure()), inherits(result(), "forest_structure_analysis"),
+                identical(result()$settings$by, expected_by))
+      tab <- openxlsx::read.xlsx(workbook(), sheet = "02_Forest_Summary")
+      v <- visual_data()
+      if (length(expected_by)) {
+        group_label <- tools::toTitleCase(sub("^group_", "", expected_by))
+        stopifnot(expected_by %in% names(v$z), expected_by %in% v$keys,
+                  setequal(v$z[[expected_by]], expected_levels),
+                  group_label %in% names(tab),
+                  setequal(tab[[group_label]], expected_levels),
+                  all(vapply(expected_levels, function(g) any(grepl(g, v$labels, fixed = TRUE)), logical(1))),
+                  grepl(expected_by, analysis_scope(), fixed = TRUE))
+        # Every supported chart must retain the chosen grouping column.
+        for (chart in c("Density", "Basal area", "Diameter structure", "Species composition",
+                        "Species density", "Species frequency", "Species basal area",
+                        "Species dominance", "Importance Value Index", "Species diameter structure",
+                        "Regeneration")) {
+          session$setInputs(chart = chart)
+          z <- visual_data()
+          stopifnot(expected_by %in% z$keys, setequal(z$z[[expected_by]], expected_levels))
+        }
+      } else {
+        stopifnot(!any(grepl("^group_", names(v$z))), !any(c("Treatment", "Elevation") %in% names(tab)))
+      }
     }
+    # A user may still explicitly request the pooled summary.
+    session$setInputs(pool_demo = TRUE, run = 4, chart = "Density")
+    stopifnot(is.null(failure()), length(result()$settings$by) == 0L,
+              !"group_elevation" %in% names(visual_data()$z))
+    session$setInputs(pool_demo = FALSE)
     session$setInputs(source = "upload", inventory = list(name = "inventory.csv", datapath = csv),
                       groups = "group_type")
-    session$setInputs(run = 1)
+    session$setInputs(run = 5)
     stopifnot(is.null(failure()), inherits(result(), "forest_structure_analysis"),
               file.exists(workbook()), "02_Forest_Summary" %in% openxlsx::getSheetNames(workbook()))
     stopifnot(any(grepl("Completed:", output$status, fixed = TRUE)))
@@ -58,13 +92,13 @@ if (all(vapply(c("shiny", "bslib", "DT", "openxlsx", "readxl"),
     stopifnot(identical(unname(tools::md5sum(output$download)), unname(tools::md5sum(workbook()))))
     previous <- workbook()
     session$setInputs(category = "Tree")
-    session$setInputs(run = 2)
+    session$setInputs(run = 6)
     stopifnot(is.null(failure()), inherits(result(), "forest_structure_analysis"),
               all(result()$analyses$density$result$total$plant_category == "Tree"))
     unlink(previous)
     previous <- workbook()
     session$setInputs(inventory = list(name = "bad.csv", datapath = bad))
-    session$setInputs(run = 3)
+    session$setInputs(run = 7)
     stopifnot(inherits(prepared(), "error"), is.null(result()), !is.null(failure()),
               grepl("plot_id", failure(), fixed = TRUE))
     unlink(previous)

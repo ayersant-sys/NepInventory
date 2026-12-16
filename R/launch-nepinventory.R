@@ -163,10 +163,13 @@ launch_nepinventory <- function(launch.browser = TRUE) {
         shiny::downloadButton("template", "Download CSV template"),
         shiny::hr(),
         shiny::div(class = "ni-step", "02 / Analysis settings"),
-        shiny::selectizeInput("groups", "Grouping variables", choices = NULL, multiple = TRUE),
+        shiny::conditionalPanel("input.source === 'upload'",
+          shiny::selectizeInput("groups", "Grouping variables", choices = NULL, multiple = TRUE),
+          shiny::p(class = "ni-help", "Leave grouping empty for an overall analysis.")),
+        shiny::conditionalPanel("input.source === 'demo'", shiny::uiOutput("demo_grouping")),
         shiny::selectInput("category", "Vegetation category", choices = c("All categories" = "")),
         shiny::numericInput("width", "DBH class width (cm)", value = 10, min = 1),
-        shiny::p(class = "ni-help", "Leave grouping empty for an overall analysis. Change settings and run again to update results."),
+        shiny::p(class = "ni-help", "Change settings and run again to update results."),
         shiny::actionButton("run", "Run analysis", class = "btn-primary"),
         shiny::hr(),
         shiny::div(class = "ni-step", "03 / Export"),
@@ -181,6 +184,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
             shiny::selectInput("sheet", "Result table", choices = NULL), DT::DTOutput("results")),
           shiny::tabPanel("Visual summary",
             shiny::h4("Explore inventory results"),
+            shiny::textOutput("visual_scope"),
             shiny::div(class = "ni-chart-controls", shiny::fluidRow(shiny::column(4, shiny::selectInput("chart", "Attribute", choices = c("Density", "Basal area", "Diameter structure", "Species composition", "Species density", "Species frequency", "Species basal area", "Species dominance", "Importance Value Index", "Species diameter structure", "Regeneration"))),
             shiny::column(4, shiny::selectInput("visual_category", "Display category", choices = c("All" = ""))),
             shiny::column(4, shiny::selectizeInput("visual_species", "Display species (optional)", choices = NULL, multiple = TRUE)))),
@@ -278,6 +282,22 @@ launch_nepinventory <- function(launch.browser = TRUE) {
         shiny::updateSelectInput(session, "category", choices = c("All categories" = "", cats), selected = "")
       }
     }, ignoreNULL = FALSE)
+    output$demo_grouping <- shiny::renderUI({
+      shiny::req(identical(input$source, "demo"), inventory_source())
+      p <- prepared()
+      if (inherits(p, "error")) return(NULL)
+      if (!length(p$group_columns)) return(shiny::p(class = "ni-help", "Analysis: single forest (overall)."))
+      shiny::tagList(
+        shiny::p(class = "ni-help", paste("Automatic grouping:", paste(p$group_columns, collapse = ", "))),
+        shiny::checkboxInput("pool_demo", "Pool all groups (overall analysis)", value = FALSE))
+    })
+    analysis_groups <- shiny::reactive({
+      if (!identical(input$source, "demo")) return(input$groups)
+      p <- prepared()
+      shiny::req(!inherits(p, "error"))
+      if (isTRUE(input$pool_demo)) return(character())
+      p$group_columns
+    })
     output$overview <- shiny::renderUI({
       if (is.null(inventory_source())) return(shiny::p("Upload an inventory or load demo data."))
       p <- prepared()
@@ -343,7 +363,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
         shiny::withProgress(message = "Analyzing inventory", value = 0, {
           d <- p$records
           if (nzchar(input$category)) d <- d[!is.na(d$plant_category) & d$plant_category == input$category, , drop = FALSE]
-          r <- structure_analysis(d, by = input$groups, dbh_width = input$width)
+          r <- structure_analysis(d, by = analysis_groups(), dbh_width = input$width)
           shiny::incProgress(0.6)
           f <- tempfile(fileext = ".xlsx")
           export_module1(r, f)
@@ -359,11 +379,17 @@ launch_nepinventory <- function(launch.browser = TRUE) {
         })
       }, error = function(e) { failure(conditionMessage(e)); shiny::updateTabsetPanel(session, "tabs", selected = "Results") })
     })
+    analysis_scope <- shiny::reactive({
+      shiny::req(result())
+      by <- result()$settings$by
+      if (length(by)) paste("Analysis grouped by:", paste(by, collapse = ", ")) else "Analysis: overall (not grouped)."
+    })
+    output$visual_scope <- shiny::renderText(analysis_scope())
     output$status <- shiny::renderText({
       if (!is.null(failure())) return(paste("Analysis failed:", failure()))
       r <- result()
       if (is.null(r)) return("Upload an inventory and run analysis.")
-      paste(utils::capture.output(print(r)), collapse = "\n")
+      paste(analysis_scope(), paste(utils::capture.output(print(r)), collapse = "\n"), sep = "\n")
     })
     output$results <- DT::renderDT({
       shiny::req(workbook(), input$sheet)
