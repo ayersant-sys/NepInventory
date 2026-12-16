@@ -36,7 +36,7 @@
 
     <a class="navbar-brand me-2" href="index.html">NepInventory</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,6 +67,7 @@
 <div class="page-header"><h1 id="nepinventory-">NepInventory <img src="https://raw.githubusercontent.com/ayersant-sys/NepInventory/main/inst/www/logo.png" align="right" width="170" alt="NepInventory logo"><a class="anchor" aria-label="anchor" href="#nepinventory-"></a>
 </h1></div>
 <p><strong>NepInventory</strong> is an extensible R package developed to simplify, standardize and improve the reproducibility of forest inventory analysis, with particular attention to Nepal’s forestry context.</p>
+<p><strong>Current version: 0.2.1</strong></p>
 <div class="section level2">
 <h2 id="motivation-behind-nepinventory">Motivation behind NepInventory<a class="anchor" aria-label="anchor" href="#motivation-behind-nepinventory"></a>
 </h2>
@@ -189,12 +190,46 @@ Guided statistical analysis of forest inventory data.
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
+<p>Install NepInventory and its graphical interface dependencies from R:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"ayersant-sys/NepInventory"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"shiny"</span>, <span class="st">"bslib"</span>, <span class="st">"DT"</span>, <span class="st">"readxl"</span>, <span class="st">"openxlsx"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ayersant-sys.github.io/NepInventory/">NepInventory</a></span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"ayersant-sys/NepInventory"</span>, dependencies <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="launch-the-graphical-interface">Launch the graphical interface<a class="anchor" aria-label="anchor" href="#launch-the-graphical-interface"></a>
+</h2>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ayersant-sys.github.io/NepInventory/">NepInventory</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/launch_nepinventory.html">launch_nepinventory</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>The GUI opens automatically in your default web browser and runs locally in a background R process. You can continue using the R console while performing inventory analysis in the GUI. No separate server commands are required.</p>
+<p>To close the GUI, simply close its browser tab. The server shuts down shortly after the last connected tab is closed. Run <code><a href="reference/launch_nepinventory.html">launch_nepinventory()</a></code> again whenever you need it.</p>
+</div>
+<div class="section level2">
+<h2 id="practice-with-demonstration-datasets">Practice with demonstration datasets<a class="anchor" aria-label="anchor" href="#practice-with-demonstration-datasets"></a>
+</h2>
+<p>Three synthetic Excel datasets are included with the package:</p>
+<table class="table">
+<thead><tr>
+<th>Dataset</th>
+<th>Example application</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Type 1 – Single group</td>
+<td>Inventory of a single forest</td>
+</tr>
+<tr>
+<td>Type 2 – Two groups</td>
+<td>Comparison of thinned and control stands</td>
+</tr>
+<tr>
+<td>Type 3 – Multiple groups</td>
+<td>Comparison across elevation classes</td>
+</tr>
+</tbody>
+</table>
+<p>In Module 1, select <strong>Demonstration data</strong> as the data source, choose a dataset and click <strong>Load demo data</strong>. You can also download the selected Excel dataset to explore its structure or practice analysis in R.</p>
+<p>The demonstration datasets follow the same analysis workflow as uploaded inventories. They are synthetic and are intended for learning and testing, not for scientific inference about real forests. A CSV inventory template is also available for users preparing their own data.</p>
 </div>
 <div class="section level2">
 <h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>
@@ -209,7 +244,7 @@ Guided statistical analysis of forest inventory data.
 <h2 id="existing-precision-assessment">Existing precision assessment<a class="anchor" aria-label="anchor" href="#existing-precision-assessment"></a>
 </h2>
 <p>The original plot-level precision workflow remains supported through <code><a href="reference/assess_inventory.html">assess_inventory()</a></code>. It evaluates sampling intensity and statistical precision separately, using SRS variance or an explicit SRS approximation for systematic inventories.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/assess_inventory.html">assess_inventory</a></span><span class="op">(</span><span class="st">"inventory.csv"</span><span class="op">)</span></span>
 <span><span class="va">result</span><span class="op">$</span><span class="va">summary</span></span>
 <span><span class="fu"><a href="reference/plot_precision_curve.html">plot_precision_curve</a></span><span class="op">(</span><span class="va">result</span>, <span class="st">"volume_ha"</span><span class="op">)</span></span></code></pre></div>

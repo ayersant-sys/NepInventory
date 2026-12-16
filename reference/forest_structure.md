@@ -32,11 +32,11 @@ forest_structure(
 - dbh_breaks:
 
   Optional numeric DBH class boundaries. When omitted, classes are
-  generated from zero using `dbh_width`.
+  generated from zero using dbh_width.
 
 - dbh_width:
 
-  Positive class width in cm (default 10), used when `dbh_breaks` is
+  Positive class width in cm (default 10), used when dbh_breaks is
   omitted.
 
 ## Value

@@ -31,12 +31,12 @@ structure_analysis(data, by = NULL, plant_category = NULL, dbh_width = 10)
 
 ## Value
 
-An object of class `forest_structure_analysis`.
+An object of class \`forest_structure_analysis\`.
 
 ## Details
 
 In addition to the component analysis objects, the returned object
 contains consolidated tables, exact figure-source data, plotting
 specifications, and deterministic written results. These outputs are
-designed to feed Excel and GUI layers without recalculating the
+designed to feed future Excel and GUI layers without recalculating the
 underlying forest metrics.

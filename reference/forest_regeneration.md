@@ -1,12 +1,9 @@
 # Forest regeneration analysis
 
-Summarizes regeneration density by selected plant categories and taxon.
-Mature tree categories are not automatically labelled as regeneration.
-When `plant_category` is omitted, common seedling/sapling labels are
-recognized conservatively; other classification systems should be
-supplied explicitly. Guideline-based regeneration status belongs to the
-Nepal Operational Plan module rather than this general ecological
-function.
+Summarizes regeneration density by plant category and taxon. Categories
+are taken exactly as recorded; guideline-based regeneration status
+belongs to the Nepal Operational Plan module rather than this general
+ecological function.
 
 ## Usage
 
@@ -32,16 +29,13 @@ forest_regeneration(
 
 - taxon:
 
-  Taxonomic column used for the breakdown. One of `species_name`,
-  `genus`, or `family` when available.
+  Taxonomic column used for the breakdown. One of \`species_name\`,
+  \`genus\`, or \`family\` when available.
 
 - plant_category:
 
-  Optional regeneration-category filter. When omitted, NepInventory
-  conservatively recognizes common seedling/sapling labels. Use this
-  argument explicitly for local or study-specific classification
-  systems.
+  Optional plant-category filter.
 
 ## Value
 
-An object of class `forest_regeneration_result`.
+An object of class \`forest_regeneration_result\`.
