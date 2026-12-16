@@ -14,6 +14,16 @@ if (all(vapply(c("shiny", "bslib", "DT", "openxlsx", "readxl"),
     group_type = rep(c("Control","Thinned"), each = 3))
   csv <- tempfile(fileext = ".csv")
   utils::write.csv(d, csv, row.names = FALSE, na = "")
+  block_csv <- tempfile(fileext = ".csv")
+  blocks <- do.call(rbind, lapply(seq_len(4), function(i) {
+    z <- d
+    z$plot_id <- paste0("B", i, "_", z$plot_id)
+    z$group_block <- paste("Block", LETTERS[i])
+    z$group_forest <- "Forest A"
+    z$count[z$plant_category == "Tree"] <- z$count[z$plant_category == "Tree"] * i
+    z
+  }))
+  utils::write.csv(blocks, block_csv, row.names = FALSE, na = "")
   bad <- tempfile(fileext = ".csv")
   utils::write.csv(data.frame(wrong_column = 1), bad, row.names = FALSE)
   shiny::testServer(app, {
@@ -129,6 +139,30 @@ if (all(vapply(c("shiny", "bslib", "DT", "openxlsx", "readxl"),
     session$setInputs(inventory = list(name = "bad.txt", datapath = bad))
     stopifnot(inherits(prepared(), "error"),
               grepl("CSV or Excel", conditionMessage(prepared()), fixed = TRUE))
+    # Four management blocks use the same master input as the demos.
+    session$setInputs(inventory = list(name = "blocks.csv", datapath = block_csv),
+                      groups = "group_block", category = "", chart = "Density",
+                      visual_category = "", visual_species = character(),
+                      result_group = "", visual_group = "", sheet = "02_Group_Summary")
+    session$setInputs(run = 8)
+    expected_blocks <- paste("Block", LETTERS[1:4])
+    stopifnot(is.null(failure()), identical(result()$settings$by, "group_block"),
+              identical(group_catalog()$group_block, expected_blocks),
+              setequal(result_data()$Block, expected_blocks),
+              setequal(visual_data()$z$group_block, expected_blocks))
+    dens <- result()$analyses$density$result$total
+    trees <- dens[dens$plant_category == "Tree", ]
+    stopifnot(all(trees$mean_density_ha[match(expected_blocks, trees$group_block)] == 300 * seq_len(4)))
+    session$setInputs(result_group = "4", visual_group = "4")
+    stopifnot(nrow(result_data()) > 0L, all(result_data()$Block == "Block D"),
+              nrow(visual_data()$z) > 0L, all(visual_data()$z$group_block == "Block D"))
+    previous <- workbook()
+    session$setInputs(groups = c("group_forest", "group_block"), result_group = "", visual_group = "")
+    session$setInputs(run = 9)
+    stopifnot(is.null(failure()), identical(result()$settings$by, c("group_forest", "group_block")),
+              all(result_data()$Forest == "Forest A"), setequal(result_data()$Block, expected_blocks),
+              setequal(visual_data()$z$group_block, expected_blocks))
+    unlink(previous)
   })
-  unlink(c(csv, bad))
+  unlink(c(csv, bad, block_csv))
 }

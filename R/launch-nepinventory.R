@@ -82,9 +82,9 @@ launch_nepinventory <- function(launch.browser = TRUE) {
       if (available) shiny::actionButton("open_module1", "Open module", class = "btn-primary")
       else shiny::tags$span(class = "ni-planned", shiny::icon("lock"), " Coming soon")))
   }
-  demo_files <- c("Type 1 - Single group" = "Synthetic_01_Single_Forest.xlsx",
-    "Type 2 - Two groups" = "Synthetic_02_Two_Groups.xlsx",
-    "Type 3 - Three groups" = "Synthetic_03_Three_Groups.xlsx")
+  demo_files <- c("Demo 1 - Single group" = "Synthetic_01_Single_Forest.xlsx",
+    "Demo 2 - Two groups" = "Synthetic_02_Two_Groups.xlsx",
+    "Demo 3 - Multiple groups" = "Synthetic_03_Three_Groups.xlsx")
   ui <- shiny::fluidPage(
     theme = bslib::bs_theme(version = 5, primary = "#246343"),
     shiny::tags$head(shiny::tags$style(shiny::HTML("
@@ -157,16 +157,16 @@ launch_nepinventory <- function(launch.browser = TRUE) {
         shiny::conditionalPanel("input.source === 'upload'", shiny::fileInput("inventory", "Upload inventory", accept = c(".csv", ".xlsx", ".xls"))),
         shiny::radioButtons("source", "Data source", choices = c("Upload inventory" = "upload", "Demonstration data" = "demo")),
         shiny::conditionalPanel("input.source === 'demo'",
-          shiny::selectInput("demo", "Inventory data type", choices = demo_files),
+          shiny::selectInput("demo", "Demonstration dataset", choices = demo_files),
           shiny::actionButton("load_demo", "Load demo data"),
           shiny::downloadButton("download_demo", "Download sample dataset"),
-          shiny::p(class = "ni-help", "Synthetic data for demonstration only.")),
-        shiny::downloadButton("template", "Download CSV template"),
+          shiny::p(class = "ni-help", "Synthetic examples only; your own inventory can have any number of groups.")),
+        shiny::downloadButton("template", "Download master CSV template"),
         shiny::hr(),
         shiny::div(class = "ni-step", "02 / Analysis settings"),
         shiny::conditionalPanel("input.source === 'upload'",
           shiny::selectizeInput("groups", "Grouping variables", choices = NULL, multiple = TRUE),
-          shiny::p(class = "ni-help", "Leave grouping empty for an overall analysis.")),
+          shiny::p(class = "ni-help", "Select columns beginning with group_ (e.g., group_block). Any number of group values is supported. Leave grouping empty for an overall analysis.")),
         shiny::conditionalPanel("input.source === 'demo'", shiny::uiOutput("demo_grouping")),
         shiny::selectInput("category", "Vegetation category", choices = c("All categories" = "")),
         shiny::numericInput("width", "DBH class width (cm)", value = 10, min = 1),

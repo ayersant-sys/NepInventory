@@ -1,5 +1,7 @@
 # Development version
 
+- Clarified the three demonstration datasets are illustrative, not restricted inventory types; uploaded inventories use one master format and support arbitrary groups, including forest blocks.
+
 - Reorganized the planned module roadmap and added Spatial Analysis & Mapping as Module 6. Module 1 remains the implemented inventory workflow.
 
 - Renamed the Excel summary worksheet to `02_Group_Summary` for grouped analyses; ungrouped analyses retain `02_Forest_Summary`.
