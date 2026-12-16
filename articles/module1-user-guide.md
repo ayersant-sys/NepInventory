@@ -106,11 +106,12 @@ not interchangeable. Diameter structure summarizes size classes.
 Regeneration uses recognized seedling/sapling categories and their own
 sampled areas.
 
-The Excel workbook includes Description, Forest Summary, Species
+The Excel workbook includes Description, Group Summary (for grouped
+analyses) or Forest Summary (for ungrouped analyses), Species
 Composition, Species Density, Species Basal Area, Diversity, Diameter
 Structure, Species Diameter, Regeneration, Plot Level and Tree Level
-sheets, subject to available results. Estimate in Forest Summary may be
-a plot mean or a pooled stem statistic; consult its basis. Undefined
+sheets, subject to available results. Estimate in the summary sheet may
+be a plot mean or a pooled stem statistic; consult its basis. Undefined
 statistics may be blank. SD, SE and CV are descriptive, not design-based
 confidence intervals.
 
