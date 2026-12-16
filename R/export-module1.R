@@ -298,7 +298,7 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
     })
     forest <- do.call(rbind, rows)
   }
-  add("02_Forest_Summary", forest)
+  add(if (length(groups)) "02_Group_Summary" else "02_Forest_Summary", forest)
   sk <- c(keys, "species_name")
   species <- NULL
   species <- join(species, a$composition$result, sk, c("abundance", "relative_abundance_pct"))

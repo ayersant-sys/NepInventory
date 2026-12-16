@@ -413,8 +413,9 @@ launch_nepinventory <- function(launch.browser = TRUE) {
           shiny::updateSelectizeInput(session, "visual_species", choices = sort(unique(stats::na.omit(d$species_name))), selected = character())
           sheets <- openxlsx::getSheetNames(f)
           labels <- gsub("_", " ", sub("^[0-9]+_", "", sheets))
+          summary_sheet <- if (length(by)) "02_Group_Summary" else "02_Forest_Summary"
           shiny::updateSelectInput(session, "sheet", choices = stats::setNames(sheets, labels),
-            selected = if ("02_Forest_Summary" %in% sheets) "02_Forest_Summary" else sheets[1])
+            selected = if (summary_sheet %in% sheets) summary_sheet else sheets[1])
           shiny::updateTabsetPanel(session, "tabs", selected = "Results")
         })
       }, error = function(e) { failure(conditionMessage(e)); shiny::updateTabsetPanel(session, "tabs", selected = "Results") })

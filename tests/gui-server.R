@@ -34,10 +34,12 @@ if (all(vapply(c("shiny", "bslib", "DT", "openxlsx", "readxl"),
       expected_levels <- list(character(), c("Control", "Thinned"), c("Lower elevation", "Middle elevation", "Higher elevation"))[[i]]
       # Run immediately after loading the demo, without selecting grouping manually.
       stopifnot(identical(analysis_groups(), expected_by))
-      session$setInputs(run = i, chart = "Density", sheet = "02_Forest_Summary")
+      summary_sheet <- if (length(expected_by)) "02_Group_Summary" else "02_Forest_Summary"
+      session$setInputs(run = i, chart = "Density", sheet = summary_sheet)
       stopifnot(is.null(failure()), inherits(result(), "forest_structure_analysis"),
                 identical(result()$settings$by, expected_by))
-      tab <- openxlsx::read.xlsx(workbook(), sheet = "02_Forest_Summary")
+      stopifnot(identical(intersect(openxlsx::getSheetNames(workbook()), c("02_Group_Summary", "02_Forest_Summary")), summary_sheet))
+      tab <- openxlsx::read.xlsx(workbook(), sheet = summary_sheet)
       v <- visual_data()
       if (length(expected_by)) {
         label <- "Group"
@@ -78,15 +80,17 @@ if (all(vapply(c("shiny", "bslib", "DT", "openxlsx", "readxl"),
       }
     }
     # A user may still explicitly request the pooled summary.
-    session$setInputs(pool_demo = TRUE, run = 4, chart = "Density")
+    session$setInputs(pool_demo = TRUE, run = 4, chart = "Density", sheet = "02_Forest_Summary")
     stopifnot(is.null(failure()), length(result()$settings$by) == 0L,
-              !"group_id" %in% names(visual_data()$z))
+              !"group_id" %in% names(visual_data()$z),
+              "02_Forest_Summary" %in% openxlsx::getSheetNames(workbook()),
+              !"02_Group_Summary" %in% openxlsx::getSheetNames(workbook()))
     session$setInputs(pool_demo = FALSE)
     session$setInputs(source = "upload", inventory = list(name = "inventory.csv", datapath = csv),
                       groups = "group_type")
-    session$setInputs(run = 5)
+    session$setInputs(run = 5, sheet = "02_Group_Summary")
     stopifnot(is.null(failure()), inherits(result(), "forest_structure_analysis"),
-              file.exists(workbook()), "02_Forest_Summary" %in% openxlsx::getSheetNames(workbook()))
+              file.exists(workbook()), "02_Group_Summary" %in% openxlsx::getSheetNames(workbook()))
     stopifnot(any(grepl("Completed:", output$status, fixed = TRUE)))
     session$setInputs(result_group = "1", visual_group = "1", chart = "Density")
     stopifnot(all(result_data()$Type == "Control"), all(visual_data()$z$group_type == "Control"))
@@ -102,7 +106,7 @@ if (all(vapply(c("shiny", "bslib", "DT", "openxlsx", "readxl"),
       stopifnot(is.data.frame(v$z), nrow(v$z) > 0, all(is.finite(v$z[[v$field]])))
     }
     session$setInputs(chart = "Species density", visual_category = "Tree", visual_species = "A",
-                      sheet = "02_Forest_Summary")
+                      sheet = "02_Group_Summary")
     stopifnot(all(visual_data()$z$species_name == "A"),
               all(visual_data()$z$plant_category == "Tree"))
     stopifnot(!is.null(output$preview), !is.null(output$quality_notes),
