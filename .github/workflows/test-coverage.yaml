@@ -30,6 +30,8 @@ jobs:
         run: |
           cov <- covr::package_coverage(type = "tests")
           print(cov)
+          cat("Uncovered source lines:\n")
+          print(covr::zero_coverage(cov))
           coverage <- covr::percent_coverage(cov)
           stopifnot(is.finite(coverage), coverage > 0)
           cat(sprintf("Overall test coverage: %.2f%%\n", coverage))
