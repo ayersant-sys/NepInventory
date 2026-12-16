@@ -21,6 +21,16 @@
 | Missing DBH | Check positive-count records in the measured layer. |
 | No default regeneration categories were recognized | Use appropriate seedling/sapling labels, or explicitly select categories in the standalone regeneration function. |
 
+## Can I analyze more than three groups or separate forest blocks?
+
+Yes. The three demonstrations are examples, not an inventory-type
+restriction. Use the same master input format for your own data. Add a
+complete plot-level column such as `group_block` and select it under
+Grouping variables to analyze each block separately. More than three
+group values are supported, and multiple `group_` columns can be
+selected together. See [Flexible grouping for your own
+inventory](https://ayersant-sys.github.io/NepInventory/articles/module1-user-guide.html#flexible-grouping-for-your-own-inventory).
+
 ## Why was an analysis skipped?
 
 The master runner attempts supported components and reports reasons for

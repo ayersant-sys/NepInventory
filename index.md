@@ -190,14 +190,14 @@ the GUI.
 
 Three synthetic Excel datasets are included with the package:
 
-| Dataset               | Example application                |
-|-----------------------|------------------------------------|
-| Type 1 – Single group | Inventory of a single forest       |
-| Type 2 – Two groups   | Control and Thinned                |
-| Type 3 – Three groups | Lower, Middle and Higher elevation |
+| Dataset                               | Example application                |
+|---------------------------------------|------------------------------------|
+| Demo 1 – Single group                 | Inventory of a single forest       |
+| Demo 2 – Two groups                   | Control and Thinned                |
+| Demo 3 – Multiple groups (3+ example) | Lower, Middle and Higher elevation |
 
 In Module 1, select **Demonstration data** as the data source, choose a
-dataset and click **Load demo data**. Type 2 and Type 3 automatically
+dataset and click **Load demo data**. Demo 2 and Demo 3 automatically
 analyze each group separately using the `group_id` column. The names in
 this column (e.g., Control and Thinned) are used directly as group
 labels in results and charts; replace them with the names appropriate to
@@ -208,10 +208,14 @@ overall analysis, explicitly select **Pool all groups (overall
 analysis)**. You can also download the selected Excel dataset to explore
 its structure or practice analysis in R.
 
-The demonstration datasets follow the same analysis workflow as uploaded
-inventories. They are synthetic and are intended for learning and
-testing, not for scientific inference about real forests. A CSV
-inventory template is also available for users preparing their own data.
+The three datasets are synthetic examples, not fixed inventory types or
+limits on the number of groups. All uploaded inventories use the same
+standardized long-form input format. Add one or more columns beginning
+with `group_` (e.g., `group_block` for block-wise summaries within a
+forest), then select the grouping variable(s) in the GUI. There is no
+predefined limit of three groups. Download the master CSV template to
+prepare your own data. The demonstrations are intended for learning and
+testing, not scientific inference about real forests.
 
 ## Documentation
 

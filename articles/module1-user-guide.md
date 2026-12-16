@@ -69,9 +69,9 @@ merely to satisfy validation.
     field accuracy or representativeness.
 4.  For uploaded data, select grouping variables (columns beginning with
     `group_`), vegetation category and diameter class width (default 10
-    cm). The two- and three-group demonstrations automatically use
-    `group_id` unless you choose to pool all groups. Group names (e.g.,
-    Control and Thinned) come directly from the input data.
+    cm). Demo 2 and Demo 3 automatically use `group_id` unless you
+    choose to pool all groups. Group names (e.g., Control and Thinned)
+    come directly from the input data.
 5.  Run analysis. Inspect completed and skipped components.
 6.  Use **Display group** in Results and Visual summary to view an
     individual group or all groups. Excel downloads retain all analyzed
@@ -92,9 +92,31 @@ r$analyses$density$result
 export_module1(r, "Module1_results.xlsx")
 ```
 
-For grouped analysis, supply a complete plot-level grouping column, for
-example `structure_analysis(d, by = "group_forest_type")` when that
-column exists.
+### Flexible grouping for your own inventory
+
+The three demonstration datasets illustrate a single group, two groups
+and multiple groups. They are examples only; users do not choose an
+inventory type when uploading their own data. The same master CSV format
+supports any number of group values.
+
+For block-wise analysis within a community forest, add a column named
+`group_block` and enter the block name for every plot record (for
+example, Block A, Block B, Block C and Block D). Ensure plot identifiers
+are unique within each boundary, even across blocks. Select
+`group_block` in the GUI, or use:
+
+``` r
+
+structure_analysis(d, by = "group_block")
+```
+
+Multiple grouping columns can also be selected together, for example
+`by = c("group_forest", "group_block")` when both columns exist. Each
+observed combination receives a separate descriptive summary.
+Group-level values do not automatically define sampling strata or
+forest-area weights. Combining block results into a forest-wide
+population estimate may require area weights and a suitable sampling
+design.
 
 ## Interpret outputs
 

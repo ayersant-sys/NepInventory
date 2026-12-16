@@ -248,27 +248,31 @@ Study area maps, forest boundaries, sampling plot locations and spatial visualiz
 </h2>
 <p>Three synthetic Excel datasets are included with the package:</p>
 <table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
 <thead><tr>
 <th>Dataset</th>
 <th>Example application</th>
 </tr></thead>
 <tbody>
 <tr>
-<td>Type 1 – Single group</td>
+<td>Demo 1 – Single group</td>
 <td>Inventory of a single forest</td>
 </tr>
 <tr>
-<td>Type 2 – Two groups</td>
+<td>Demo 2 – Two groups</td>
 <td>Control and Thinned</td>
 </tr>
 <tr>
-<td>Type 3 – Three groups</td>
+<td>Demo 3 – Multiple groups (3+ example)</td>
 <td>Lower, Middle and Higher elevation</td>
 </tr>
 </tbody>
 </table>
-<p>In Module 1, select <strong>Demonstration data</strong> as the data source, choose a dataset and click <strong>Load demo data</strong>. Type 2 and Type 3 automatically analyze each group separately using the <code>group_id</code> column. The names in this column (e.g., Control and Thinned) are used directly as group labels in results and charts; replace them with the names appropriate to your own inventory. Results and Visual summary provide a <strong>Display group</strong> selector for viewing all groups or one group at a time. Excel exports retain all analyzed groups. To combine all plots into one overall analysis, explicitly select <strong>Pool all groups (overall analysis)</strong>. You can also download the selected Excel dataset to explore its structure or practice analysis in R.</p>
-<p>The demonstration datasets follow the same analysis workflow as uploaded inventories. They are synthetic and are intended for learning and testing, not for scientific inference about real forests. A CSV inventory template is also available for users preparing their own data.</p>
+<p>In Module 1, select <strong>Demonstration data</strong> as the data source, choose a dataset and click <strong>Load demo data</strong>. Demo 2 and Demo 3 automatically analyze each group separately using the <code>group_id</code> column. The names in this column (e.g., Control and Thinned) are used directly as group labels in results and charts; replace them with the names appropriate to your own inventory. Results and Visual summary provide a <strong>Display group</strong> selector for viewing all groups or one group at a time. Excel exports retain all analyzed groups. To combine all plots into one overall analysis, explicitly select <strong>Pool all groups (overall analysis)</strong>. You can also download the selected Excel dataset to explore its structure or practice analysis in R.</p>
+<p>The three datasets are synthetic examples, not fixed inventory types or limits on the number of groups. All uploaded inventories use the same standardized long-form input format. Add one or more columns beginning with <code>group_</code> (e.g., <code>group_block</code> for block-wise summaries within a forest), then select the grouping variable(s) in the GUI. There is no predefined limit of three groups. Download the master CSV template to prepare your own data. The demonstrations are intended for learning and testing, not scientific inference about real forests.</p>
 </div>
 <div class="section level2">
 <h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>

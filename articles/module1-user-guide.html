@@ -248,10 +248,9 @@ template.</li>
 establish field accuracy or representativeness.</li>
 <li>For uploaded data, select grouping variables (columns beginning with
 <code>group_</code>), vegetation category and diameter class width
-(default 10 cm). The two- and three-group demonstrations automatically
-use <code>group_id</code> unless you choose to pool all groups. Group
-names (e.g., Control and Thinned) come directly from the input
-data.</li>
+(default 10 cm). Demo 2 and Demo 3 automatically use
+<code>group_id</code> unless you choose to pool all groups. Group names
+(e.g., Control and Thinned) come directly from the input data.</li>
 <li>Run analysis. Inspect completed and skipped components.</li>
 <li>Use <strong>Display group</strong> in Results and Visual summary to
 view an individual group or all groups. Excel downloads retain all
@@ -271,9 +270,28 @@ analyzed groups.</li>
 <span><span class="va">r</span><span class="op">$</span><span class="va">skipped</span></span>
 <span><span class="va">r</span><span class="op">$</span><span class="va">analyses</span><span class="op">$</span><span class="va">density</span><span class="op">$</span><span class="va">result</span></span>
 <span><span class="fu"><a href="../reference/export_module1.html">export_module1</a></span><span class="op">(</span><span class="va">r</span>, <span class="st">"Module1_results.xlsx"</span><span class="op">)</span></span></code></pre></div>
-<p>For grouped analysis, supply a complete plot-level grouping column,
-for example <code>structure_analysis(d, by = "group_forest_type")</code>
-when that column exists.</p>
+<div class="section level3">
+<h3 id="flexible-grouping-for-your-own-inventory">Flexible grouping for your own inventory<a class="anchor" aria-label="anchor" href="#flexible-grouping-for-your-own-inventory"></a>
+</h3>
+<p>The three demonstration datasets illustrate a single group, two
+groups and multiple groups. They are examples only; users do not choose
+an inventory type when uploading their own data. The same master CSV
+format supports any number of group values.</p>
+<p>For block-wise analysis within a community forest, add a column named
+<code>group_block</code> and enter the block name for every plot record
+(for example, Block A, Block B, Block C and Block D). Ensure plot
+identifiers are unique within each boundary, even across blocks. Select
+<code>group_block</code> in the GUI, or use:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/structure_analysis.html">structure_analysis</a></span><span class="op">(</span><span class="va">d</span>, by <span class="op">=</span> <span class="st">"group_block"</span><span class="op">)</span></span></code></pre></div>
+<p>Multiple grouping columns can also be selected together, for example
+<code>by = c("group_forest", "group_block")</code> when both columns
+exist. Each observed combination receives a separate descriptive
+summary. Group-level values do not automatically define sampling strata
+or forest-area weights. Combining block results into a forest-wide
+population estimate may require area weights and a suitable sampling
+design.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="interpret-outputs">Interpret outputs<a class="anchor" aria-label="anchor" href="#interpret-outputs"></a>
