@@ -3,3 +3,5 @@
 .RData
 .Ruserdata
 NepInventory_demo_results.xlsx 
+/*.xlsx
+*.bak
