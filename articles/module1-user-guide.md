@@ -61,7 +61,7 @@ merely to satisfy validation.
 
 ## GUI workflow
 
-1.  Open Module 1: Structure, Composition & Diversity.
+1.  Open Module 1: Forest Structure, Composition & Diversity.
 2.  Upload CSV or Excel data (first worksheet), load one of the three
     synthetic demonstration datasets, or download a sample dataset or
     CSV template.

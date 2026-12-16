@@ -1,6 +1,6 @@
 # Package index
 
-## Module 1: Structure, Composition & Diversity
+## Module 1: Forest Structure, Composition & Diversity
 
 Functions for forest structure, species composition, diversity,
 regeneration and reporting.

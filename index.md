@@ -75,41 +75,51 @@ silently replaced.
 
 MODULE 01 · IMPLEMENTED
 
-### Structure, Composition & Diversity
+### Forest Structure, Composition & Diversity
 
-Species composition, density, basal area, diversity and regeneration.
+Species composition, density, basal area, diversity, diameter structure
+and regeneration.
 
 [Explore Module
 1](https://ayersant-sys.github.io/NepInventory/articles/module1-user-guide.html)
 
 MODULE 02 · PLANNED
 
-### Inventory Adequacy & Precision
+### Community Forest Operational Planning
 
-Sampling intensity, statistical precision and sample size assessment.
-Methods and workflow under development.
+Inventory summaries, growing stock, biomass and carbon estimation to
+support community forest operational planning in Nepal.
 
 MODULE 03 · PLANNED
 
-### Nepal Operational Plan
+### Forest–Environment Relationships
 
-Inventory summaries, growing stock, biomass and carbon for forest
-management planning.
+Relationships between forest structure, species composition,
+regeneration and environmental gradients.
 
 MODULE 04 · PLANNED
 
-### Environmental Gradients
+### Statistical Analysis & Modelling
 
-Relationships between forest attributes and environmental conditions.
+Guided statistical comparisons, hypothesis testing, regression and
+modelling of forest inventory data.
 
 MODULE 05 · PLANNED
 
-### Statistical Analysis
+### Inventory Adequacy & Sampling Precision
 
-Guided statistical analysis of forest inventory data.
+Sampling intensity, inventory precision, uncertainty and sample size
+assessment.
+
+MODULE 06 · PLANNED
+
+### Spatial Analysis & Mapping
+
+Study area maps, forest boundaries, sampling plot locations and spatial
+visualization of inventory attributes.
 
 Growing stock, biomass and carbon estimation within the planned
-operational plan module will use
+Community Forest Operational Planning module will use
 [nepalallometry](https://ayersant-sys.github.io/nepalallometry/) rather
 than duplicate its allometric equations.
 
