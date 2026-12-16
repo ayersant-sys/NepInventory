@@ -42,7 +42,7 @@ Module 1 area-standardized analyses require equal support within a vegetation ca
 
 ## GUI or export problems
 
-Install missing optional dependencies. Stop the existing Shiny session before launching again; restart R if necessary. If using the development repository, pull updates and run devtools::load_all(). Close an existing Excel output before overwriting it. Check write permissions and available disk space. Some external spreadsheet readers have previously reported drawing relationship errors for exported workbooks that opened in Excel; cross-reader compatibility is not yet established.
+Follow the [installation and update instructions](https://ayersant-sys.github.io/NepInventory/#installation-and-usage) to install missing optional dependencies. Close the GUI browser tab and wait a few seconds before relaunching; restart R if necessary. If using the development repository, pull updates and reinstall the package before testing the background GUI. Close an existing Excel output before overwriting it. Check write permissions and available disk space. Some external spreadsheet readers have previously reported drawing relationship errors for exported workbooks that opened in Excel; cross-reader compatibility is not yet established.
 
 ## Does passing validation mean the inventory is reliable?
 
