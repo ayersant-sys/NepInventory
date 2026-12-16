@@ -81,7 +81,7 @@ articles:
   - module1-faq
 
 reference:
-- title: "Module 1: Structure, Composition & Diversity"
+- title: "Module 1: Forest Structure, Composition & Diversity"
   desc: "Functions for forest structure, species composition, diversity, regeneration and reporting."
   contents:
   - launch_nepinventory
@@ -97,7 +97,7 @@ reference:
   - export_module1
   - export_inventory_analysis
   - plot.forest_structure_analysis
-# Preserve legacy precision functions in the package, but hide them from the reference index while Module 2 is planned.
+# Preserve legacy precision functions in the package, but hide them from the reference index while Module 5 is planned.
 - title: internal
   contents:
   - assess_inventory

@@ -77,7 +77,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
   if (has_logo) shiny::addResourcePath("nepinventory-assets", logo_dir)
   module_card <- function(number, name, description, available = FALSE) {
     shiny::column(4, shiny::div(class = paste("ni-module", if (available) "ni-ready" else ""),
-      shiny::div(class = "ni-step", shiny::icon(c("tree", "chart-bar", "clipboard-list", "mountain", "chart-line")[number]), " ", paste("Module", number)),
+      shiny::div(class = "ni-step", shiny::icon(c("tree", "clipboard-list", "mountain", "chart-line", "chart-bar", "map")[number]), " ", paste("Module", number)),
       shiny::h4(name), shiny::p(description),
       if (available) shiny::actionButton("open_module1", "Open module", class = "btn-primary")
       else shiny::tags$span(class = "ni-planned", shiny::icon("lock"), " Coming soon")))
@@ -143,13 +143,14 @@ launch_nepinventory <- function(launch.browser = TRUE) {
           shiny::p("Select an available module to analyze your standardized forest inventory.")),
         shiny::div(class = "ni-workflow", lapply(seq_along(c("Upload inventory", "Check data quality", "Analyze", "Explore results", "Export tables")), function(i) shiny::tags$span(shiny::icon(c("file-excel", "check-circle", "calculator", "chart-bar", "download")[i]), " ", c("Upload inventory", "Check data quality", "Analyze", "Explore results", "Export tables")[i]))),
         shiny::fluidRow(
-          module_card(1, "Structure, Composition & Diversity", "Species composition, density, basal area, diversity, diameter structure and regeneration.", TRUE),
-          module_card(2, "Inventory Adequacy & Precision", "Sampling intensity, statistical precision and sample size.")),
+          module_card(1, "Forest Structure, Composition & Diversity", "Species composition, density, basal area, diversity, diameter structure and regeneration.", TRUE),
+          module_card(2, "Community Forest Operational Planning", "Inventory summaries, growing stock, biomass and carbon estimation to support community forest operational planning in Nepal."),
+          module_card(3, "Forest–Environment Relationships", "Relationships between forest structure, species composition, regeneration and environmental gradients.")),
         shiny::fluidRow(
-          module_card(3, "Nepal Operational Plan", "Inventory summaries, growing stock, biomass and carbon using planned nepalallometry integration."),
-          module_card(4, "Environmental Gradients", "Relationships between forest attributes and environmental variables."),
-          module_card(5, "Statistical Analysis", "Guided statistical comparisons and modelling."))),
-      shiny::tabPanel("Module 1: Structure, Composition & Diversity", value = "module1",
+          module_card(4, "Statistical Analysis & Modelling", "Guided statistical comparisons, hypothesis testing, regression and modelling of forest inventory data."),
+          module_card(5, "Inventory Adequacy & Sampling Precision", "Sampling intensity, inventory precision, uncertainty and sample size assessment."),
+          module_card(6, "Spatial Analysis & Mapping", "Study area maps, forest boundaries, sampling plot locations and spatial visualization of inventory attributes."))),
+      shiny::tabPanel("Module 1: Forest Structure, Composition & Diversity", value = "module1",
     shiny::sidebarLayout(
       shiny::sidebarPanel(
         shiny::div(class = "ni-step", "01 / Inventory input"),

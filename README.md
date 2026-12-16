@@ -43,14 +43,15 @@ The same analytical functions support R, the graphical interface and Excel repor
 ## Package modules
 
 <div class="ni-grid">
-<div><small>MODULE 01 · IMPLEMENTED</small><h3>Structure, Composition &amp; Diversity</h3><p>Species composition, density, basal area, diversity and regeneration.</p><a href="https://ayersant-sys.github.io/NepInventory/articles/module1-user-guide.html">Explore Module 1</a></div>
-<div><small>MODULE 02 · PLANNED</small><h3>Inventory Adequacy &amp; Precision</h3><p>Sampling intensity, statistical precision and sample size assessment. Methods and workflow under development.</p></div>
-<div><small>MODULE 03 · PLANNED</small><h3>Nepal Operational Plan</h3><p>Inventory summaries, growing stock, biomass and carbon for forest management planning.</p></div>
-<div><small>MODULE 04 · PLANNED</small><h3>Environmental Gradients</h3><p>Relationships between forest attributes and environmental conditions.</p></div>
-<div><small>MODULE 05 · PLANNED</small><h3>Statistical Analysis</h3><p>Guided statistical analysis of forest inventory data.</p></div>
+<div><small>MODULE 01 · IMPLEMENTED</small><h3>Forest Structure, Composition &amp; Diversity</h3><p>Species composition, density, basal area, diversity, diameter structure and regeneration.</p><a href="https://ayersant-sys.github.io/NepInventory/articles/module1-user-guide.html">Explore Module 1</a></div>
+<div><small>MODULE 02 · PLANNED</small><h3>Community Forest Operational Planning</h3><p>Inventory summaries, growing stock, biomass and carbon estimation to support community forest operational planning in Nepal.</p></div>
+<div><small>MODULE 03 · PLANNED</small><h3>Forest–Environment Relationships</h3><p>Relationships between forest structure, species composition, regeneration and environmental gradients.</p></div>
+<div><small>MODULE 04 · PLANNED</small><h3>Statistical Analysis &amp; Modelling</h3><p>Guided statistical comparisons, hypothesis testing, regression and modelling of forest inventory data.</p></div>
+<div><small>MODULE 05 · PLANNED</small><h3>Inventory Adequacy &amp; Sampling Precision</h3><p>Sampling intensity, inventory precision, uncertainty and sample size assessment.</p></div>
+<div><small>MODULE 06 · PLANNED</small><h3>Spatial Analysis &amp; Mapping</h3><p>Study area maps, forest boundaries, sampling plot locations and spatial visualization of inventory attributes.</p></div>
 </div>
 
-Growing stock, biomass and carbon estimation within the planned operational plan module will use [nepalallometry](https://ayersant-sys.github.io/nepalallometry/) rather than duplicate its allometric equations.
+Growing stock, biomass and carbon estimation within the planned Community Forest Operational Planning module will use [nepalallometry](https://ayersant-sys.github.io/nepalallometry/) rather than duplicate its allometric equations.
 
 ## Installation and usage
 

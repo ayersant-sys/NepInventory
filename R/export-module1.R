@@ -165,7 +165,7 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
       "Shannon (1948)",
       "Simpson (1949)"),
     Method = c(
-      "Descriptive analysis of observed forest inventory records, separately by selected group and vegetation category. Population inference is reserved for Module 3.",
+      "Descriptive analysis of observed forest inventory records, separately by selected group and vegetation category. Design-based inventory precision assessment is planned for Module 5.",
       "Area-standardized estimates use fixed sampled area within each vegetation category. Explicit zero-count records retain sampled empty plots.",
       "Relative abundance (RA, %) = 100 x species count / total count.",
       "Plot density (stems/ha) = 10000 x sum(count) / sampled area (m2). Relative density (RD, %) = 100 x species density / total density.",
@@ -182,7 +182,7 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
       "Indices calculated from summed observed counts within each group and category; not averages of plot indices.",
       "Arithmetic mean across valid plots; sample SD uses denominator n - 1. SE = SD / sqrt(n); CV (%) = 100 x SD / mean.",
       "n is the number of finite plot observations for the attribute. SD and SE require at least two valid observations; CV is undefined at zero mean.",
-      "Conventional SE assumes independent plot observations. Design-based precision and population inference belong to Module 3.",
+      "Conventional SE assumes independent plot observations. Design-based inventory precision is planned for Module 5.",
       "Empty plots have zero richness, Shannon and Gini-Simpson by convention. DBH, height and evenness are undefined.",
       "Blank cells represent unavailable or undefined values, not zero.",
       "BA: basal area; RA: relative abundance; RD: relative density; RF: relative frequency; RDo: relative dominance; IVI: importance value index; QMD: quadratic mean diameter; SD: standard deviation; SE: standard error; CV: coefficient of variation.",

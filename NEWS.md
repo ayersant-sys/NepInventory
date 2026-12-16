@@ -1,5 +1,7 @@
 # Development version
 
+- Reorganized the planned module roadmap and added Spatial Analysis & Mapping as Module 6. Module 1 remains the implemented inventory workflow.
+
 - Renamed the Excel summary worksheet to `02_Group_Summary` for grouped analyses; ungrouped analyses retain `02_Forest_Summary`.
 
 - Standardized the demonstration inventories as one-, two-, and three-group examples, with descriptive group names stored in a generic `group_id` column.
