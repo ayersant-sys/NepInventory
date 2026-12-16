@@ -28,6 +28,12 @@ template:
     navbar-light-hover-color: "#ffffff"
     code-bg: "#eef4f0"
 home:
+  title: "NepInventory: R package for forest inventory analysis in Nepal"
+  description: >-
+    Free, open-source R package and graphical interface for forest inventory analysis.
+    Analyze tree density, basal area, species composition, biodiversity, forest
+    structure and regeneration. Includes demonstration data, Excel reporting and
+    scientific methods for forestry students, researchers and professionals.
   sidebar:
     structure: [status, links, license, citation, authors]
     components:
