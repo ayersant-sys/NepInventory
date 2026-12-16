@@ -6,6 +6,8 @@ analysis, with particular attention to Nepal’s forestry context.
 
 **Current version: 0.2.1**
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25263663.svg)](https://doi.org/10.5281/zenodo.25263663)
+
 ## Motivation behind NepInventory
 
 > “As a forestry student, especially when I was a beginner in forest
@@ -210,8 +212,11 @@ If you use NepInventory in your research, please cite the version used
 in your analysis. For version 0.2.1:
 
 Ayer, S., & Bhatta, K. P. (2026). *NepInventory: Tools for Forest
-Inventory Analysis in Nepal* (R package version 0.2.1).
-<https://ayersant-sys.github.io/NepInventory/>
+Inventory Analysis in Nepal* (Version 0.2.1) \[Computer software\].
+Zenodo. <https://doi.org/10.5281/zenodo.25263664>
+
+For all versions, use the [concept
+DOI](https://doi.org/10.5281/zenodo.25263663).
 
 To obtain the citation for your installed version, run:
 
