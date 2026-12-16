@@ -1,0 +1,37 @@
+name: test-coverage
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-coverage:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      R_KEEP_PKG_SOURCE: yes
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::covr
+          needs: coverage
+      - name: Run tests and measure coverage
+        shell: Rscript {0}
+        run: |
+          cov <- covr::package_coverage(type = "tests")
+          print(cov)
+          coverage <- covr::percent_coverage(cov)
+          stopifnot(is.finite(coverage), coverage > 0)
+          cat(sprintf("Overall test coverage: %.2f%%\n", coverage))
+          cat(sprintf("### NepInventory test coverage\n\nOverall coverage: **%.2f%%**\n", coverage),
+              file = Sys.getenv("GITHUB_STEP_SUMMARY"), append = TRUE)
