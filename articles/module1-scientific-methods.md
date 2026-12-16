@@ -282,6 +282,11 @@ undefined DBH and height statistics. Missing measurements are excluded
 from the corresponding pooled means, so selective measurement can bias
 interpretation.
 
+For worked examples and guidance on selecting and interpreting a
+reporting basis, see [Understanding tree-level and plot-level
+statistics](https://ayersant-sys.github.io/NepInventory/articles/module1-user-guide.html#understanding-tree-level-and-plot-level-statistics)
+in the user guide.
+
 Diameter classes default to 10 cm widths starting at zero. Custom breaks
 can be passed to the standalone function. Intervals are lower-inclusive
 and upper-exclusive except that the last includes its upper boundary.

@@ -36,6 +36,21 @@ mean. Evenness is undefined for fewer than two taxa. Empty plots have
 undefined mean diameter and height. Missing results are not necessarily
 zeros.
 
+## Why are there Pooled stems and Valid plots rows in the Excel summary?
+
+Pooled stems describes the measured trees, while Valid plots describes
+the average of individual plot statistics. For example, if one plot has
+two trees averaging 30 cm DBH and another has eight averaging 10 cm, the
+pooled-stem mean is 14 cm and the mean of the two plot means is 20 cm.
+Both are correct for their respective objectives.
+
+For forest density and basal area per hectare, the plot is the sampling
+unit. The N column in a plot-based summary counts contributing plots; in
+a pooled-stem summary it counts measured stems with valid values. SD, SE
+and CV in the summary are supplied for plot-based estimates, not the
+pooled-stem rows. See the [worked examples in the user
+guide](https://ayersant-sys.github.io/NepInventory/articles/module1-user-guide.html#understanding-tree-level-and-plot-level-statistics).
+
 ## Why do pooled and mean plot diversity differ?
 
 Pooled indices use combined observed counts. Mean plot indices average

@@ -293,9 +293,196 @@ sheets, subject to available results. Estimate in the summary sheet may
 be a plot mean or a pooled stem statistic; consult its basis. Undefined
 statistics may be blank. SD, SE and CV are descriptive, not design-based
 confidence intervals.</p>
+</div>
+<div class="section level2">
+<h2 id="understanding-tree-level-and-plot-level-statistics">Understanding tree-level and plot-level statistics<a class="anchor" aria-label="anchor" href="#understanding-tree-level-and-plot-level-statistics"></a>
+</h2>
+<p>The <strong>Basis</strong> column in the Forest Summary or Group
+Summary worksheet tells you what is being averaged. For inventories with
+plot-based sampling, plot-level summaries are usually the starting point
+for interpreting forest conditions. Pooled-stem summaries answer a
+different question about the measured trees.</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Basis</th>
+<th>What it means</th>
+<th>Meaning of N</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Plots</td>
+<td>First calculate the attribute for each plot, then average the plot
+values.</td>
+<td>Number of contributing sampled plots (or valid plot indices for
+diversity).</td>
+</tr>
+<tr class="even">
+<td>Valid plots</td>
+<td>First calculate DBH, QMD or height in each plot with valid
+measurements, then average those plot statistics. Each valid plot has
+equal weight.</td>
+<td>Number of plots with a finite value for that attribute.</td>
+</tr>
+<tr class="odd">
+<td>Pooled stems</td>
+<td>Combine the measured stems within the selected group and vegetation
+category; each valid stem contributes according to its recorded
+count.</td>
+<td>Number of stems with valid measurements for that attribute.</td>
+</tr>
+</tbody>
+</table>
+<div class="section level3">
+<h3 id="example-1-why-can-mean-dbh-differ">Example 1: Why can mean DBH differ?<a class="anchor" aria-label="anchor" href="#example-1-why-can-mean-dbh-differ"></a>
+</h3>
+<p>Imagine two equal-area plots:</p>
+<table class="table">
+<thead><tr class="header">
+<th>Plot</th>
+<th align="right">Measured stems</th>
+<th align="right">Mean DBH (cm)</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Plot 1</td>
+<td align="right">2</td>
+<td align="right">30</td>
+</tr>
+<tr class="even">
+<td>Plot 2</td>
+<td align="right">8</td>
+<td align="right">10</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Plot-level mean DBH</strong> gives each valid plot equal
+weight:</p>
+<p>$ =20; $</p>
+<p><strong>Pooled-stem mean DBH</strong> gives each measured stem equal
+weight (accounting for the recorded stem count):</p>
+<p>$ =14; $</p>
+<p>The first result describes the average plot; the second describes the
+average measured tree. Neither replaces the other. The same distinction
+applies to mean height. Pooled QMD is calculated from all valid squared
+stem diameters, not by averaging plot QMDs; the two QMD statistics
+therefore have different meanings.</p>
+</div>
+<div class="section level3">
+<h3 id="example-2-basal-area-per-hectare">Example 2: Basal area per hectare<a class="anchor" aria-label="anchor" href="#example-2-basal-area-per-hectare"></a>
+</h3>
+<p>For basal area, first sum the basal areas of measured trees within
+each plot, convert the plot total to square metres per hectare, and then
+average across sampled plots. For three equal-area plots of 500 m2:</p>
+<table class="table">
+<thead><tr class="header">
+<th>Plot</th>
+<th align="right">Total tree BA in plot (m2)</th>
+<th align="right">Plot BA (m2/ha)</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Plot 1</td>
+<td align="right">1</td>
+<td align="right">20</td>
+</tr>
+<tr class="even">
+<td>Plot 2</td>
+<td align="right">1.5</td>
+<td align="right">30</td>
+</tr>
+<tr class="odd">
+<td>Plot 3</td>
+<td align="right">2</td>
+<td align="right">40</td>
+</tr>
+</tbody>
+</table>
+<p>Mean basal area is (20 + 30 + 40) / 3 = 30 m2/ha. Density is
+summarized similarly by expanding counts to stems per hectare before
+averaging plot values. These are plot-based estimates, not averages of
+individual tree attributes.</p>
+</div>
+<div class="section level3">
+<h3 id="which-result-should-i-report">Which result should I report?<a class="anchor" aria-label="anchor" href="#which-result-should-i-report"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Attribute or question</th>
+<th>Appropriate interpretation</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Density, basal area or regeneration density per hectare</td>
+<td>Plot-based average; retain sampled empty plots as zeros where
+applicable.</td>
+</tr>
+<tr class="even">
+<td>Average plot DBH or height</td>
+<td>Mean across valid plots.</td>
+</tr>
+<tr class="odd">
+<td>Average measured tree DBH or height</td>
+<td>Pooled stems.</td>
+</tr>
+<tr class="even">
+<td>QMD</td>
+<td>Pooled QMD describes the measured stems as a whole; mean plot QMD
+describes the average plot QMD.</td>
+</tr>
+<tr class="odd">
+<td>Diversity</td>
+<td>Mean plot diversity describes local plot diversity; pooled diversity
+is recalculated from combined species counts and describes the observed
+assemblage.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="interpreting-sd-se-and-sample-size">Interpreting SD, SE and sample size<a class="anchor" aria-label="anchor" href="#interpreting-sd-se-and-sample-size"></a>
+</h3>
+<ul>
+<li>
+<strong>SD</strong> describes variation among valid plot-level
+values.</li>
+<li>
+<strong>SE</strong> is the conventional SD divided by the square
+root of the number of valid plots; its interpretation relies on the
+sampling design and independence assumptions.</li>
+<li>
+<strong>CV</strong> expresses SD relative to the mean. It is
+undefined when the mean is zero.</li>
+<li>For pooled-stem DBH, QMD and height, the workbook reports the
+estimate and number of valid measured stems; SD, SE and CV are left
+blank in those summary rows.</li>
+<li>An explicitly sampled empty plot contributes zero to density and
+basal area. It has no defined mean DBH, QMD or height, so it does not
+contribute to those valid-plot means. Missing measurements must not be
+treated as zero.</li>
+</ul>
+<p>Tree-level descriptive statistics do not make trees independent
+sampling units for inferential tests. Treating all measured trees as
+independent when they are clustered within plots may lead to
+pseudoreplication. For inference, consider the actual sampling design,
+nesting and any sampling weights. Module 1 reports descriptive results
+and does not provide design-based inventory precision.</p>
+<p>The GUI option <strong>Pool all groups (overall analysis)</strong>
+refers to combining research groups rather than calculating pooled-stem
+statistics. A grouped analysis can contain both plot-based and
+pooled-stem summaries within each group.</p>
 <p>Module 1 does not estimate biomass, carbon, harvestable stock or
 regeneration adequacy. The other GUI modules remain under
 development.</p>
+</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
