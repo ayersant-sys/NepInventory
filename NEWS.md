@@ -1,3 +1,9 @@
+# Development version
+
+- Standardized the demonstration inventories as one-, two-, and three-group examples, with generic group labels.
+- Grouped demo analyses now default to separate results by group, with optional pooled analysis, group-specific table and visual display filters, and complete Excel exports.
+- Added visual summaries for diversity, mean DBH, QMD and height, with distinct group colors.
+
 # NepInventory 0.2.1
 
 ## New features

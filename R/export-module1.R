@@ -19,7 +19,7 @@ export_module1 <- function(x, file = "Module1_results.xlsx", overwrite = TRUE) {
     if (!is.data.frame(z) || !nrow(z) || !ncol(z)) return(invisible(NULL))
     z <- z[, !names(z) %in% c(".plot_key", ".plant_category"), drop = FALSE]
     labels <- c(
-      boundary_id = "Boundary ID", plot_id = "Plot ID", tree_id = "Tree ID",
+      boundary_id = "Boundary ID", plot_id = "Plot ID", tree_id = "Tree ID", group_id = "Group",
       plant_category = "Category", species_name = "Species", genus = "Genus", family = "Family",
       count = "Stem Count", sample_plot_size_m2 = "Plot Area (m\u00b2)",
       dbh_cm = "DBH (cm)", height_m = "Height (m)",

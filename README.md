@@ -109,10 +109,10 @@ Three synthetic Excel datasets are included with the package:
 | Dataset | Example application |
 | --- | --- |
 | Type 1 – Single group | Inventory of a single forest |
-| Type 2 – Two groups | Comparison of thinned and control stands |
-| Type 3 – Multiple groups | Comparison across elevation classes |
+| Type 2 – Two groups | Group 1 and Group 2 |
+| Type 3 – Three groups | Group 1, Group 2 and Group 3 |
 
-In Module 1, select **Demonstration data** as the data source, choose a dataset and click **Load demo data**. Type 2 automatically groups results by treatment, and Type 3 by elevation class. To combine all plots into one overall analysis, explicitly select **Pool all groups (overall analysis)**. You can also download the selected Excel dataset to explore its structure or practice analysis in R.
+In Module 1, select **Demonstration data** as the data source, choose a dataset and click **Load demo data**. Type 2 and Type 3 automatically analyze each group separately using the `group_id` column. Results and Visual summary provide a **Display group** selector for viewing all groups or one group at a time. Excel exports retain all analyzed groups. To combine all plots into one overall analysis, explicitly select **Pool all groups (overall analysis)**. You can also download the selected Excel dataset to explore its structure or practice analysis in R.
 
 The demonstration datasets follow the same analysis workflow as uploaded inventories. They are synthetic and are intended for learning and testing, not for scientific inference about real forests. A CSV inventory template is also available for users preparing their own data.
 

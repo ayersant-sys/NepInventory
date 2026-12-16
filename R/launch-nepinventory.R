@@ -82,9 +82,9 @@ launch_nepinventory <- function(launch.browser = TRUE) {
       if (available) shiny::actionButton("open_module1", "Open module", class = "btn-primary")
       else shiny::tags$span(class = "ni-planned", shiny::icon("lock"), " Coming soon")))
   }
-  demo_files <- c("Type 1 - Single group (e.g., a forest)" = "Synthetic_01_Single_Forest.xlsx",
-    "Type 2 - Two groups (e.g., thinned and control)" = "Synthetic_02_Thinned_Control.xlsx",
-    "Type 3 - Multiple groups (e.g., elevation classes)" = "Synthetic_03_Elevation_Gradient.xlsx")
+  demo_files <- c("Type 1 - Single group" = "Synthetic_01_Single_Forest.xlsx",
+    "Type 2 - Two groups" = "Synthetic_02_Two_Groups.xlsx",
+    "Type 3 - Three groups" = "Synthetic_03_Three_Groups.xlsx")
   ui <- shiny::fluidPage(
     theme = bslib::bs_theme(version = 5, primary = "#246343"),
     shiny::tags$head(shiny::tags$style(shiny::HTML("
@@ -181,11 +181,12 @@ launch_nepinventory <- function(launch.browser = TRUE) {
           shiny::tabPanel("Data input", shiny::h4("Inventory overview"), shiny::uiOutput("overview"), shiny::p(class = "ni-help", "Upload a single-sheet inventory in CSV or Excel format. Use the template for the expected column names."), shiny::h5("Inventory preview"), DT::DTOutput("preview")),
           shiny::tabPanel("Data Quality & Readiness", value = "quality", shiny::h4("Data quality and analysis readiness"), shiny::p("Check input requirements before analysis. These checks do not establish sampling adequacy or field measurement accuracy."), shiny::uiOutput("validation"), shiny::h5("Input observations"), DT::DTOutput("quality_notes"), shiny::h5("Module 1 analysis readiness"), DT::DTOutput("availability"), shiny::p(class = "ni-help", "Potential availability is based on the uploaded inventory, not the selected analysis settings. Final eligibility is checked when analysis runs.")),
           shiny::tabPanel("Results", shiny::verbatimTextOutput("status"),
-            shiny::selectInput("sheet", "Result table", choices = NULL), DT::DTOutput("results")),
+            shiny::fluidRow(shiny::column(6, shiny::selectInput("sheet", "Result table", choices = NULL)),
+              shiny::column(6, shiny::uiOutput("result_group_ui"))), DT::DTOutput("results")),
           shiny::tabPanel("Visual summary",
             shiny::h4("Explore inventory results"),
             shiny::textOutput("visual_scope"),
-            shiny::div(class = "ni-chart-controls", shiny::fluidRow(shiny::column(4, shiny::selectInput("chart", "Attribute", choices = c("Density", "Basal area", "Diameter structure", "Species composition", "Species density", "Species frequency", "Species basal area", "Species dominance", "Importance Value Index", "Species diameter structure", "Regeneration"))),
+            shiny::div(class = "ni-chart-controls", shiny::uiOutput("visual_group_ui"), shiny::fluidRow(shiny::column(4, shiny::selectInput("chart", "Attribute", choices = c("Density", "Basal area", "Diameter structure", "Species composition", "Species density", "Species frequency", "Species basal area", "Species dominance", "Importance Value Index", "Species diameter structure", "Regeneration", "Species richness", "Shannon diversity", "Gini-Simpson diversity", "Pielou evenness", "Mean DBH", "QMD", "Mean height"))),
             shiny::column(4, shiny::selectInput("visual_category", "Display category", choices = c("All" = ""))),
             shiny::column(4, shiny::selectizeInput("visual_species", "Display species (optional)", choices = NULL, multiple = TRUE)))),
             shiny::plotOutput("visual", height = "auto"))
@@ -231,6 +232,40 @@ launch_nepinventory <- function(launch.browser = TRUE) {
         utils::write.csv(d, file, row.names = FALSE, na = "")
       })
     result <- shiny::reactiveVal(NULL)
+    group_catalog <- shiny::reactiveVal(NULL)
+    group_label <- function(x) {
+      ifelse(x == "group_id", "Group", tools::toTitleCase(gsub("_", " ", sub("^group_", "", x))))
+    }
+    group_names <- function(z) {
+      if (nrow(z) == 0L) return(character())
+      if (ncol(z) == 1L) return(as.character(z[[1]]))
+      apply(z, 1, paste, collapse = " / ")
+    }
+    group_selector <- function(id) {
+      g <- group_catalog()
+      if (!is.data.frame(g) || !nrow(g)) return(NULL)
+      shiny::selectInput(id, "Display group", choices = c("All groups" = "",
+        stats::setNames(as.character(seq_len(nrow(g))), group_names(g))), selected = "")
+    }
+    group_index <- function(z, cols) {
+      g <- group_catalog()
+      if (!is.data.frame(g) || !length(cols) || !all(cols %in% names(z))) return(rep(NA_integer_, nrow(z)))
+      idx <- rep(NA_integer_, nrow(z))
+      for (i in seq_len(nrow(g))) {
+        keep <- rep(TRUE, nrow(z))
+        for (j in seq_along(cols)) keep <- keep & !is.na(z[[cols[j]]]) &
+          as.character(z[[cols[j]]]) == as.character(g[[j]][i])
+        idx[which(keep)] <- i
+      }
+      idx
+    }
+    filter_group <- function(z, selection, cols) {
+      g <- group_catalog()
+      if (is.null(selection) || !nzchar(selection) || !is.data.frame(g) || !all(cols %in% names(z))) return(z)
+      i <- match(selection, as.character(seq_len(nrow(g))))
+      if (is.na(i)) return(z)
+      z[which(group_index(z, cols) == i), , drop = FALSE]
+    }
     workbook <- shiny::reactiveVal(NULL)
     failure <- shiny::reactiveVal(NULL)
     active_demo <- shiny::reactiveVal(NULL)
@@ -266,7 +301,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
     })
     prepared <- shiny::reactive(tryCatch(.prepare_longform_inventory(raw()), error = function(e) e))
     shiny::observeEvent(inventory_source(), {
-      result(NULL); workbook(NULL); failure(NULL)
+      result(NULL); workbook(NULL); failure(NULL); group_catalog(NULL)
       if (is.null(inventory_source())) {
         shiny::updateSelectizeInput(session, "groups", choices = character(), selected = character())
         shiny::updateSelectInput(session, "category", choices = c("All categories" = ""))
@@ -288,7 +323,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
       if (inherits(p, "error")) return(NULL)
       if (!length(p$group_columns)) return(shiny::p(class = "ni-help", "Analysis: single forest (overall)."))
       shiny::tagList(
-        shiny::p(class = "ni-help", paste("Automatic grouping:", paste(p$group_columns, collapse = ", "))),
+        shiny::p(class = "ni-help", paste("Automatic grouping:", paste(group_label(p$group_columns), collapse = ", "))),
         shiny::checkboxInput("pool_demo", "Pool all groups (overall analysis)", value = FALSE))
     })
     analysis_groups <- shiny::reactive({
@@ -356,7 +391,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
     })
     shiny::observeEvent(input$run, {
       shiny::req(inventory_source())
-      result(NULL); workbook(NULL); failure(NULL)
+      result(NULL); workbook(NULL); failure(NULL); group_catalog(NULL)
       p <- prepared()
       if (inherits(p, "error")) { failure(conditionMessage(p)); shiny::updateTabsetPanel(session, "tabs", selected = "quality"); return() }
       tryCatch({
@@ -367,6 +402,11 @@ launch_nepinventory <- function(launch.browser = TRUE) {
           shiny::incProgress(0.6)
           f <- tempfile(fileext = ".xlsx")
           export_module1(r, f)
+          by <- r$settings$by
+          if (length(by)) {
+            g <- unique(d[, by, drop = FALSE])
+            group_catalog(g[do.call(order, g), , drop = FALSE])
+          }
           workbook(f); result(r)
           cats <- sort(unique(stats::na.omit(d$plant_category)))
           shiny::updateSelectInput(session, "visual_category", choices = c("All" = "", cats), selected = "")
@@ -382,7 +422,8 @@ launch_nepinventory <- function(launch.browser = TRUE) {
     analysis_scope <- shiny::reactive({
       shiny::req(result())
       by <- result()$settings$by
-      if (length(by)) paste("Analysis grouped by:", paste(by, collapse = ", ")) else "Analysis: overall (not grouped)."
+      if (length(by)) paste0("Analysis grouped by: ", paste(group_label(by), collapse = ", "),
+        " (", nrow(group_catalog()), " groups)") else "Analysis: overall (not grouped)."
     })
     output$visual_scope <- shiny::renderText(analysis_scope())
     output$status <- shiny::renderText({
@@ -391,10 +432,28 @@ launch_nepinventory <- function(launch.browser = TRUE) {
       if (is.null(r)) return("Upload an inventory and run analysis.")
       paste(analysis_scope(), paste(utils::capture.output(print(r)), collapse = "\n"), sep = "\n")
     })
-    output$results <- DT::renderDT({
+    result_table <- shiny::reactive({
       shiny::req(workbook(), input$sheet)
-      DT::datatable(openxlsx::read.xlsx(workbook(), sheet = input$sheet, check.names = FALSE),
-                    rownames = FALSE, options = list(scrollX = TRUE, pageLength = 15))
+      openxlsx::read.xlsx(workbook(), sheet = input$sheet, check.names = FALSE)
+    })
+    output$result_group_ui <- shiny::renderUI({
+      shiny::req(result())
+      by <- result()$settings$by
+      if (!length(by) || !all(group_label(by) %in% names(result_table()))) return(NULL)
+      group_selector("result_group")
+    })
+    output$visual_group_ui <- shiny::renderUI({
+      shiny::req(result())
+      group_selector("visual_group")
+    })
+    result_data <- shiny::reactive({
+      z <- result_table()
+      by <- result()$settings$by
+      if (!length(by)) return(z)
+      filter_group(z, input$result_group, group_label(by))
+    })
+    output$results <- DT::renderDT({
+      DT::datatable(result_data(), rownames = FALSE, options = list(scrollX = TRUE, pageLength = 15))
     })
     visual_data <- shiny::reactive({
       shiny::req(result())
@@ -410,18 +469,33 @@ launch_nepinventory <- function(launch.browser = TRUE) {
         "Species dominance" = list(a$basal_area$result$by_taxon, "relative_dominance_pct", "Relative dominance (%)"),
         "Importance Value Index" = list(a$ivi$result, "ivi", "IVI"),
         "Species diameter structure" = list(a$stand_structure$dbh_class_analysis$by_species$summary, "mean_density_ha", "Stems/ha"),
-        "Regeneration" = list(a$regeneration$result$by_taxon, "mean_density_ha", "Stems/ha"))
+        "Regeneration" = list(a$regeneration$result$by_taxon, "mean_density_ha", "Stems/ha"),
+        "Species richness" = list(a$diversity$result, "mean_richness", "Mean richness (species/plot)"),
+        "Shannon diversity" = list(a$diversity$result, "mean_shannon", "Mean Shannon index"),
+        "Gini-Simpson diversity" = list(a$diversity$result, "mean_simpson", "Mean Gini-Simpson index"),
+        "Pielou evenness" = list(a$diversity$result, "mean_pielou", "Mean Pielou index"),
+        "Mean DBH" = list(a$stand_structure$result, "mean_dbh_cm", "Mean DBH (cm; pooled stems)"),
+        "QMD" = list(a$stand_structure$result, "qmd_cm", "QMD (cm; pooled stems)"),
+        "Mean height" = list(a$stand_structure$result, "mean_height_m", "Mean height (m; pooled stems)"))
       z <- spec[[1]]; field <- spec[[2]]; unit <- spec[[3]]
       shiny::validate(shiny::need(is.data.frame(z) && nrow(z) && field %in% names(z), "This chart is unavailable."))
       if (nzchar(input$visual_category) && "plant_category" %in% names(z))
         z <- z[which(z$plant_category == input$visual_category), , drop = FALSE]
       if (length(input$visual_species) && "species_name" %in% names(z))
         z <- z[which(z$species_name %in% input$visual_species), , drop = FALSE]
+      z <- filter_group(z, input$visual_group, result()$settings$by)
       z <- z[is.finite(z[[field]]), , drop = FALSE]
       shiny::validate(shiny::need(nrow(z) > 0, "No values for this selection."))
       keys <- intersect(c(result()$settings$by, "plant_category", "species_name", "dbh_class"), names(z))
       labels <- if (length(keys)) apply(z[keys], 1, paste, collapse = " / ") else rep("Overall", nrow(z))
-      list(z = z, field = field, unit = unit, keys = keys, labels = labels)
+      idx <- group_index(z, result()$settings$by)
+      g <- group_catalog()
+      colors <- rep("#347b53", nrow(z))
+      if (is.data.frame(g) && nrow(g) > 1L) {
+        palette <- grDevices::hcl.colors(nrow(g), "Dark 3")
+        colors[!is.na(idx)] <- palette[idx[!is.na(idx)]]
+      }
+      list(z = z, field = field, unit = unit, keys = keys, labels = labels, group_index = idx, colors = colors)
     })
     output$visual <- shiny::renderPlot({
       v <- visual_data()
@@ -436,15 +510,15 @@ launch_nepinventory <- function(launch.browser = TRUE) {
         for (p in panels) {
           q <- z[panel == p, , drop = FALSE]
           graphics::barplot(q[[field]], names.arg = q$dbh_class, las = 2,
-            col = "#347b53", border = NA, ylim = c(0, max(1, z[[field]]) * 1.12),
+            col = v$colors[panel == p], border = NA, ylim = c(0, max(1, z[[field]]) * 1.12),
             ylab = unit, main = p, cex.names = 1.1)
           graphics::mtext("DBH class (cm)", side = 1, line = 3.7, cex = 1.1)
         }
       } else {
-        ord <- order(z[[field]])
+        ord <- if (all(is.na(v$group_index))) order(z[[field]]) else order(-v$group_index, z[[field]])
         graphics::par(mar = c(5, min(24, max(9, max(nchar(labels)) * 0.46)), 4, 1))
         graphics::barplot(z[[field]][ord], names.arg = labels[ord], horiz = TRUE, las = 1,
-                          col = "#347b53", border = NA, xlab = unit, main = input$chart, cex.names = 1.1)
+                          col = v$colors[ord], border = NA, xlab = unit, main = input$chart, cex.names = 1.1)
       }
     }, height = function() {
       v <- visual_data()
