@@ -1,6 +1,7 @@
 citHeader("To cite NepInventory in publications, please use:")
 
-bibentry(
+# A version-specific DOI must only be used for the corresponding release.
+citation_fields <- list(
   bibtype = "Manual",
   title = "NepInventory: Tools for Forest Inventory Analysis in Nepal",
   author = c(person("Santosh", "Ayer"),
@@ -9,3 +10,9 @@ bibentry(
   note = paste("R package version", meta$Version),
   url = "https://ayersant-sys.github.io/NepInventory/"
 )
+
+if (identical(as.character(meta$Version), "0.2.1")) {
+  citation_fields$doi <- "10.5281/zenodo.25263664"
+}
+
+do.call(bibentry, citation_fields)

@@ -8,6 +8,7 @@ authors:
   - family-names: Bhatta
     given-names: Kishor Prasad
 version: "0.2.1"
+doi: "10.5281/zenodo.25263664"
 license: MIT
 repository-code: "https://github.com/ayersant-sys/NepInventory"
 url: "https://ayersant-sys.github.io/NepInventory/"
