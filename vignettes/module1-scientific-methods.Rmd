@@ -243,6 +243,8 @@ The height equation uses records with valid height. Minimum and maximum height d
 
 Pooled stem statistics weight plots implicitly by measured stem count. Mean plot statistics weight each valid plot equally. They are distinct estimands; the mean of plot QMDs is not pooled QMD. Empty plots have undefined DBH and height statistics. Missing measurements are excluded from the corresponding pooled means, so selective measurement can bias interpretation.
 
+For worked examples and guidance on selecting and interpreting a reporting basis, see [Understanding tree-level and plot-level statistics](module1-user-guide.html#understanding-tree-level-and-plot-level-statistics) in the user guide.
+
 Diameter classes default to 10 cm widths starting at zero. Custom breaks can be passed to the standalone function. Intervals are lower-inclusive and upper-exclusive except that the last includes its upper boundary. All measured diameters must be covered. Class counts sum observed stems; class density and BA use plot-area expansion as above. Zero-filled plot-by-class and plot-by-species-by-class combinations retain absences. Relative class density and BA express shares of the entire group/category total, including in the species-by-class table; they are not within-species percentages. When sampled area is absent, raw class counts can be returned. With area present, class analysis invokes basal-area validation, so incomplete DBH can cause the structure component to be skipped.
 
 ## 7. Regeneration
