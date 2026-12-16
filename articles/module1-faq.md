@@ -21,6 +21,16 @@
 | Missing DBH | Check positive-count records in the measured layer. |
 | No default regeneration categories were recognized | Use appropriate seedling/sapling labels, or explicitly select categories in the standalone regeneration function. |
 
+## What is the master template?
+
+The master Excel workbook has a blank `Inventory` worksheet (headers
+only) and a separate `Field Guide`. Enter actual field records in the
+first worksheet. Keep its exact core column names. Unused optional
+fields may be left blank or removed. Enter a nonnegative integer in
+`count` on every record if the column is retained; remove it only when
+each row represents one individual. The three demonstration files are
+separate from this template.
+
 ## Can I analyze more than three groups or separate forest blocks?
 
 Yes. The three demonstrations are examples, not an inventory-type

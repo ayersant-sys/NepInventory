@@ -213,9 +213,12 @@ limits on the number of groups. All uploaded inventories use the same
 standardized long-form input format. Add one or more columns beginning
 with `group_` (e.g., `group_block` for block-wise summaries within a
 forest), then select the grouping variable(s) in the GUI. There is no
-predefined limit of three groups. Download the master CSV template to
-prepare your own data. The demonstrations are intended for learning and
-testing, not scientific inference about real forests.
+predefined limit of three groups. Download the master Excel template in
+the GUI to prepare your own data. Its first worksheet (`Inventory`)
+contains all supported core and optional fields with no sample records;
+the separate `Field Guide` explains each field. Leave unused optional
+fields blank or remove them. The demonstrations are intended for
+learning and testing, not scientific inference about real forests.
 
 ## Documentation
 
