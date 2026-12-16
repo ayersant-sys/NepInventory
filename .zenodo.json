@@ -9,7 +9,7 @@
     }
   ],
   "description": "NepInventory provides tools for forest inventory analysis and resource assessment, with particular attention to Nepal's forestry context. Module 1 summarizes observed species composition, density, frequency, basal area, importance value, species diversity, stand structure and regeneration using long-form inventory data. It includes a graphical interface and spreadsheet reporting. Additional modules are planned for future versions.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "upload_type": "software",
   "access_right": "open",
   "license": "mit",

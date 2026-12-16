@@ -122,6 +122,20 @@ The demonstration datasets follow the same analysis workflow as uploaded invento
 - [Methods & Equations](https://ayersant-sys.github.io/NepInventory/articles/module1-scientific-methods.html)
 - [Help & Troubleshooting](https://ayersant-sys.github.io/NepInventory/articles/module1-faq.html)
 
+## How to cite NepInventory
+
+If you use NepInventory in your research, please cite the version used in your analysis. For version 0.2.1:
+
+Ayer, S., & Bhatta, K. P. (2026). *NepInventory: Tools for Forest Inventory Analysis in Nepal* (R package version 0.2.1). https://ayersant-sys.github.io/NepInventory/
+
+To obtain the citation for your installed version, run:
+
+```r
+citation("NepInventory")
+```
+
+See [Authors and Citation](https://ayersant-sys.github.io/NepInventory/authors.html) for citation details and BibTeX.
+
 ## Developers
 
 Santosh Ayer and Kishor Prasad Bhatta.
