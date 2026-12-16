@@ -20,7 +20,7 @@ From version 0.2.1, the GUI runs in your default browser without blocking the R 
 
 ## Prepare one inventory sheet
 
-Use one row per measured stem or aggregated count. Use the following exact column names.
+Download the master Excel template from the GUI. Enter data in the first worksheet (`Inventory`), starting in row 2, and consult its separate `Field Guide` for requirements and examples. The data sheet is blank apart from the headers. Use one row per measured stem or aggregated count. Leave unused optional fields blank or remove them. Fill `count` on every row if retained; remove the entire column only when every row represents one individual. Use the following exact column names.
 
 | Column | Meaning |
 |---|---|
@@ -54,7 +54,7 @@ The final row records a sampled empty seedling plot. Do not omit empty plots. Us
 ## GUI workflow
 
 1. Open Module 1: Forest Structure, Composition & Diversity.
-2. Upload CSV or Excel data (first worksheet), load one of the three synthetic demonstration datasets, or download a sample dataset or CSV template.
+2. Upload CSV or Excel data (first worksheet), load one of the three synthetic demonstration datasets, or download the master Excel template.
 3. Review Data Quality & Readiness. Basic validation does not establish field accuracy or representativeness.
 4. For uploaded data, select grouping variables (columns beginning with `group_`), vegetation category and diameter class width (default 10 cm). Demo 2 and Demo 3 automatically use `group_id` unless you choose to pool all groups. Group names (e.g., Control and Thinned) come directly from the input data.
 5. Run analysis. Inspect completed and skipped components.
@@ -76,9 +76,9 @@ export_module1(r, "Module1_results.xlsx")
 
 ### Flexible grouping for your own inventory
 
-The three demonstration datasets illustrate a single group, two groups and multiple groups. They are examples only; users do not choose an inventory type when uploading their own data. The same master CSV format supports any number of group values.
+The three demonstration datasets illustrate a single group, two groups and multiple groups. They are examples only; users do not choose an inventory type when uploading their own data. The same master Excel template supports any number of group values. Empty optional grouping columns are ignored.
 
-For block-wise analysis within a community forest, add a column named `group_block` and enter the block name for every plot record (for example, Block A, Block B, Block C and Block D). Ensure plot identifiers are unique within each boundary, even across blocks. Select `group_block` in the GUI, or use:
+For block-wise analysis within a community forest, use the template column `group_block` and enter the block name for every plot record (for example, Block A, Block B, Block C and Block D). Ensure plot identifiers are unique within each boundary, even across blocks. Select `group_block` in the GUI, or use:
 
 ```r
 structure_analysis(d, by = "group_block")

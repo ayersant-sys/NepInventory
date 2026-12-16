@@ -161,7 +161,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
           shiny::actionButton("load_demo", "Load demo data"),
           shiny::downloadButton("download_demo", "Download sample dataset"),
           shiny::p(class = "ni-help", "Synthetic examples only; your own inventory can have any number of groups.")),
-        shiny::downloadButton("template", "Download master CSV template"),
+        shiny::downloadButton("template", "Download master Excel template"),
         shiny::hr(),
         shiny::div(class = "ni-step", "02 / Analysis settings"),
         shiny::conditionalPanel("input.source === 'upload'",
@@ -179,7 +179,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
       ),
       shiny::mainPanel(
         shiny::tabsetPanel(id = "tabs",
-          shiny::tabPanel("Data input", shiny::h4("Inventory overview"), shiny::uiOutput("overview"), shiny::p(class = "ni-help", "Upload a single-sheet inventory in CSV or Excel format. Use the template for the expected column names."), shiny::h5("Inventory preview"), DT::DTOutput("preview")),
+          shiny::tabPanel("Data input", shiny::h4("Inventory overview"), shiny::uiOutput("overview"), shiny::p(class = "ni-help", "Upload a CSV or Excel inventory. Excel data must be on the first worksheet. The master template includes a blank Inventory sheet and a separate Field Guide."), shiny::h5("Inventory preview"), DT::DTOutput("preview")),
           shiny::tabPanel("Data Quality & Readiness", value = "quality", shiny::h4("Data quality and analysis readiness"), shiny::p("Check input requirements before analysis. These checks do not establish sampling adequacy or field measurement accuracy."), shiny::uiOutput("validation"), shiny::h5("Input observations"), DT::DTOutput("quality_notes"), shiny::h5("Module 1 analysis readiness"), DT::DTOutput("availability"), shiny::p(class = "ni-help", "Potential availability is based on the uploaded inventory, not the selected analysis settings. Final eligibility is checked when analysis runs.")),
           shiny::tabPanel("Results", shiny::verbatimTextOutput("status"),
             shiny::fluidRow(shiny::column(6, shiny::selectInput("sheet", "Result table", choices = NULL)),
@@ -195,7 +195,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
       )
     )),
       shiny::tabPanel("Help & Documentation", shiny::h3("Getting started"),
-        shiny::p("Download the CSV template from Module 1. Use one row per tree or aggregated regeneration record, with plot_id and species_name for positive counts. Record sampled empty plots with count = 0. Supply sample_plot_size_m2 for area-standardized analyses."),
+        shiny::p("Download the master Excel template from Module 1. Fill the Inventory sheet and consult the Field Guide for required and optional fields. Keep the Inventory sheet first. Use one row per tree or aggregated regeneration record, record sampled empty plots with count = 0, and supply sample_plot_size_m2 for area-standardized analyses. Add group_ columns as needed; unused blank grouping fields are ignored."),
         shiny::p("Upload your file, review data quality, choose grouping and diameter class width, then run analysis. Download the Excel tables after reviewing results."),
         shiny::downloadButton("example_inventory", "Download example inventory"),
         shiny::p("Full scientific documentation and citation guidance are forthcoming.")),
@@ -536,11 +536,12 @@ launch_nepinventory <- function(launch.browser = TRUE) {
     })
     output$download <- shiny::downloadHandler(filename = function() "NepInventory_Module1.xlsx",
       content = function(file) { shiny::req(workbook()); if (!file.copy(workbook(), file, overwrite = TRUE)) stop("Download failed.") })
-    output$template <- shiny::downloadHandler(filename = function() "NepInventory_template.csv",
-      content = function(file) utils::write.csv(data.frame(plot_id = c("P1","P1","P2"),
-        species_name = c("Shorea robusta","Shorea robusta",NA), plant_category = c("Tree","Seedling","Tree"),
-        count = c(1,12,0), sample_plot_size_m2 = c(500,25,500),
-        dbh_cm = c(25,NA,NA), height_m = c(15,NA,NA)), file, row.names = FALSE, na = ""))
+    output$template <- shiny::downloadHandler(filename = function() "NepInventory_Master_Template.xlsx",
+      content = function(file) {
+        path <- system.file("extdata", "NepInventory_Master_Template.xlsx", package = "NepInventory")
+        if (!nzchar(path)) stop("Master template not found. Reinstall NepInventory.")
+        if (!file.copy(path, file, overwrite = TRUE)) stop("Template download failed.")
+      })
     session$onSessionEnded(function() { if (!is.null(workbook())) unlink(workbook()) })
   }
   app <- shiny::shinyApp(ui, server, onStart = function() {

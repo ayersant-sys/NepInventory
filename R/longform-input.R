@@ -104,6 +104,11 @@
   }
 
   group_columns <- grep("^group_", names(records), value = TRUE)
+  # A master template can contain unused, entirely blank grouping fields.
+  group_columns <- group_columns[vapply(group_columns, function(field) {
+    x <- trimws(as.character(records[[field]]))
+    any(!is.na(x) & nzchar(x))
+  }, logical(1))]
 
   if ("boundary_id" %in% names(records) && any(!is.na(records$boundary_id))) {
     boundary_key <- ifelse(is.na(records$boundary_id), "<no_boundary>", records$boundary_id)

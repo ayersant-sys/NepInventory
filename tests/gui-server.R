@@ -14,7 +14,7 @@ if (all(vapply(c("shiny", "bslib", "DT", "openxlsx", "readxl"),
     group_type = rep(c("Control","Thinned"), each = 3))
   csv <- tempfile(fileext = ".csv")
   utils::write.csv(d, csv, row.names = FALSE, na = "")
-  block_csv <- tempfile(fileext = ".csv")
+  block_xlsx <- tempfile(fileext = ".xlsx")
   blocks <- do.call(rbind, lapply(seq_len(4), function(i) {
     z <- d
     z$plot_id <- paste0("B", i, "_", z$plot_id)
@@ -23,7 +23,25 @@ if (all(vapply(c("shiny", "bslib", "DT", "openxlsx", "readxl"),
     z$count[z$plant_category == "Tree"] <- z$count[z$plant_category == "Tree"] * i
     z
   }))
-  utils::write.csv(blocks, block_csv, row.names = FALSE, na = "")
+  template_path <- system.file("extdata", "NepInventory_Master_Template.xlsx", package = "NepInventory")
+  fields <- c("plot_id", "species_name", "plant_category", "count", "sample_plot_size_m2",
+              "dbh_cm", "height_m", "group_id", "group_block", "boundary_id",
+              "boundary_area_ha", "tree_id", "family", "genus", "elevation_m",
+              "x", "y", "epsg", "tree_quality")
+  stopifnot(identical(openxlsx::getSheetNames(template_path), c("Inventory", "Field Guide")))
+  blank <- readxl::read_excel(template_path)
+  stopifnot(nrow(blank) == 0L, identical(names(blank), fields))
+  # Fill the downloaded template, keep all unused fields blank, add another grouping field.
+  filled <- as.data.frame(setNames(lapply(fields, function(nm) {
+    if (nm %in% names(blocks)) blocks[[nm]] else rep(NA, nrow(blocks))
+  }), fields))
+  filled$group_forest <- blocks$group_forest
+  template_wb <- openxlsx::loadWorkbook(template_path)
+  openxlsx::writeData(template_wb, "Inventory", filled[, fields], startRow = 2,
+                      colNames = FALSE)
+  openxlsx::writeData(template_wb, "Inventory", filled["group_forest"],
+                      startCol = length(fields) + 1L)
+  openxlsx::saveWorkbook(template_wb, block_xlsx, overwrite = TRUE)
   bad <- tempfile(fileext = ".csv")
   utils::write.csv(data.frame(wrong_column = 1), bad, row.names = FALSE)
   shiny::testServer(app, {
@@ -31,7 +49,7 @@ if (all(vapply(c("shiny", "bslib", "DT", "openxlsx", "readxl"),
                       chart = "Density", visual_category = "", open_module1 = 1)
     stopifnot(is.null(inventory_source()), is.null(result()))
     stopifnot(nrow(utils::read.csv(output$example_inventory)) == 12,
-              nrow(utils::read.csv(output$template)) == 3)
+              identical(unname(tools::md5sum(output$template)), unname(tools::md5sum(template_path))))
     for (i in seq_along(files)) {
       session$setInputs(demo = files[i], load_demo = i)
       stopifnot(identical(inventory_source()$name, files[i]),
@@ -140,10 +158,12 @@ if (all(vapply(c("shiny", "bslib", "DT", "openxlsx", "readxl"),
     stopifnot(inherits(prepared(), "error"),
               grepl("CSV or Excel", conditionMessage(prepared()), fixed = TRUE))
     # Four management blocks use the same master input as the demos.
-    session$setInputs(inventory = list(name = "blocks.csv", datapath = block_csv),
+    session$setInputs(inventory = list(name = "blocks.xlsx", datapath = block_xlsx),
                       groups = "group_block", category = "", chart = "Density",
                       visual_category = "", visual_species = character(),
                       result_group = "", visual_group = "", sheet = "02_Group_Summary")
+    stopifnot(identical(prepared()$group_columns, c("group_block", "group_forest")),
+              nrow(raw()) == nrow(blocks))
     session$setInputs(run = 8)
     expected_blocks <- paste("Block", LETTERS[1:4])
     stopifnot(is.null(failure()), identical(result()$settings$by, "group_block"),
@@ -164,5 +184,5 @@ if (all(vapply(c("shiny", "bslib", "DT", "openxlsx", "readxl"),
               setequal(visual_data()$z$group_block, expected_blocks))
     unlink(previous)
   })
-  unlink(c(csv, bad, block_csv))
+  unlink(c(csv, bad, block_xlsx))
 }
