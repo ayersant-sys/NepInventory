@@ -6,8 +6,6 @@ analysis, with particular attention to Nepal’s forestry context.
 
 **Current version: 0.2.1**
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25263663.svg)](https://doi.org/10.5281/zenodo.25263663)
-
 ## Motivation behind NepInventory
 
 > “As a forestry student, especially when I was a beginner in forest
