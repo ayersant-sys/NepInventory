@@ -323,7 +323,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
       if (inherits(p, "error")) return(NULL)
       if (!length(p$group_columns)) return(shiny::p(class = "ni-help", "Analysis: single forest (overall)."))
       shiny::tagList(
-        shiny::p(class = "ni-help", paste("Automatic grouping:", paste(group_label(p$group_columns), collapse = ", "))),
+        shiny::p(class = "ni-help", paste("Groups:", paste(group_names(unique(p$records[, p$group_columns, drop = FALSE])), collapse = ", "))),
         shiny::checkboxInput("pool_demo", "Pool all groups (overall analysis)", value = FALSE))
     })
     analysis_groups <- shiny::reactive({
@@ -405,7 +405,7 @@ launch_nepinventory <- function(launch.browser = TRUE) {
           by <- r$settings$by
           if (length(by)) {
             g <- unique(d[, by, drop = FALSE])
-            group_catalog(g[do.call(order, g), , drop = FALSE])
+            group_catalog(g)
           }
           workbook(f); result(r)
           cats <- sort(unique(stats::na.omit(d$plant_category)))

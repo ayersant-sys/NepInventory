@@ -1,6 +1,6 @@
 # Development version
 
-- Standardized the demonstration inventories as one-, two-, and three-group examples, with generic group labels.
+- Standardized the demonstration inventories as one-, two-, and three-group examples, with descriptive group names stored in a generic `group_id` column.
 - Grouped demo analyses now default to separate results by group, with optional pooled analysis, group-specific table and visual display filters, and complete Excel exports.
 - Added visual summaries for diversity, mean DBH, QMD and height, with distinct group colors.
 

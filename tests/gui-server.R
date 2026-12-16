@@ -31,7 +31,7 @@ if (all(vapply(c("shiny", "bslib", "DT", "openxlsx", "readxl"),
       stopifnot(identical(unname(tools::md5sum(output$download_demo)),
                           unname(tools::md5sum(system.file("extdata", files[i], package = "NepInventory")))))
       expected_by <- list(character(), "group_id", "group_id")[[i]]
-      expected_levels <- list(character(), c("Group 1", "Group 2"), c("Group 1", "Group 2", "Group 3"))[[i]]
+      expected_levels <- list(character(), c("Control", "Thinned"), c("Lower elevation", "Middle elevation", "Higher elevation"))[[i]]
       # Run immediately after loading the demo, without selecting grouping manually.
       stopifnot(identical(analysis_groups(), expected_by))
       session$setInputs(run = i, chart = "Density", sheet = "02_Forest_Summary")
@@ -41,6 +41,7 @@ if (all(vapply(c("shiny", "bslib", "DT", "openxlsx", "readxl"),
       v <- visual_data()
       if (length(expected_by)) {
         label <- "Group"
+        stopifnot(identical(as.character(group_catalog()$group_id), expected_levels))
         stopifnot(expected_by %in% names(v$z), expected_by %in% v$keys,
                   setequal(v$z[[expected_by]], expected_levels),
                   label %in% names(tab),
