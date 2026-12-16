@@ -180,20 +180,23 @@ the GUI.
 
 Three synthetic Excel datasets are included with the package:
 
-| Dataset               | Example application          |
-|-----------------------|------------------------------|
-| Type 1 – Single group | Inventory of a single forest |
-| Type 2 – Two groups   | Group 1 and Group 2          |
-| Type 3 – Three groups | Group 1, Group 2 and Group 3 |
+| Dataset               | Example application                |
+|-----------------------|------------------------------------|
+| Type 1 – Single group | Inventory of a single forest       |
+| Type 2 – Two groups   | Control and Thinned                |
+| Type 3 – Three groups | Lower, Middle and Higher elevation |
 
 In Module 1, select **Demonstration data** as the data source, choose a
 dataset and click **Load demo data**. Type 2 and Type 3 automatically
-analyze each group separately using the `group_id` column. Results and
-Visual summary provide a **Display group** selector for viewing all
-groups or one group at a time. Excel exports retain all analyzed groups.
-To combine all plots into one overall analysis, explicitly select **Pool
-all groups (overall analysis)**. You can also download the selected
-Excel dataset to explore its structure or practice analysis in R.
+analyze each group separately using the `group_id` column. The names in
+this column (e.g., Control and Thinned) are used directly as group
+labels in results and charts; replace them with the names appropriate to
+your own inventory. Results and Visual summary provide a **Display
+group** selector for viewing all groups or one group at a time. Excel
+exports retain all analyzed groups. To combine all plots into one
+overall analysis, explicitly select **Pool all groups (overall
+analysis)**. You can also download the selected Excel dataset to explore
+its structure or practice analysis in R.
 
 The demonstration datasets follow the same analysis workflow as uploaded
 inventories. They are synthetic and are intended for learning and

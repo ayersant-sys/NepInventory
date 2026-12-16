@@ -70,7 +70,8 @@ merely to satisfy validation.
 4.  For uploaded data, select grouping variables (columns beginning with
     `group_`), vegetation category and diameter class width (default 10
     cm). The two- and three-group demonstrations automatically use
-    `group_id` unless you choose to pool all groups.
+    `group_id` unless you choose to pool all groups. Group names (e.g.,
+    Control and Thinned) come directly from the input data.
 5.  Run analysis. Inspect completed and skipped components.
 6.  Use **Display group** in Results and Visual summary to view an
     individual group or all groups. Excel downloads retain all analyzed
