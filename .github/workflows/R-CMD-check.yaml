@@ -22,7 +22,9 @@ jobs:
         config:
           - {os: windows-latest, r: 'release'}
           - {os: ubuntu-latest, r: 'release'}
-          - {os: macos-latest, r: 'release'}
+          # Use a supported Intel runner while Apple Silicon runners have capacity constraints.
+          # Apple Silicon compatibility remains a separate check.
+          - {os: macos-15-intel, r: 'release'}
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
