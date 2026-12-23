@@ -1,0 +1,26 @@
+---
+title: "Video Tutorials"
+output: rmarkdown::html_vignette
+---
+
+## Module 1: Forest Structure, Composition & Diversity
+
+This step-by-step video tutorial (5 min 13 sec) demonstrates the NepInventory graphical user interface (GUI), from installation to exporting forest inventory results.
+
+<div style="position: relative; width: 100%; padding-top: 56.25%; margin: 1rem 0; background: #17211c;">
+<iframe src="https://www.youtube-nocookie.com/embed/wqBHs14qFpY" title="NepInventory R Package – Module 1 GUI Tutorial" style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+</div>
+
+[Watch on YouTube](https://youtu.be/wqBHs14qFpY)
+
+### What you will learn
+
+- Install or update NepInventory and launch the GUI.
+- Load demonstration data or prepare your own inventory file.
+- Select analysis settings and run Module 1.
+- Explore tables and quick visual summaries.
+- Download the results as an Excel workbook.
+
+For detailed input requirements, methods and troubleshooting, see the [user guide](module1-user-guide.html), [Methods & Equations](module1-scientific-methods.html) and [Help & Troubleshooting](module1-faq.html).
+
+More video tutorials will be added as additional modules are developed.
