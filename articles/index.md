@@ -8,3 +8,8 @@
   methods](https://ayersant-sys.github.io/NepInventory/articles/module1-scientific-methods.md):
 - [Module 1: FAQ and
   troubleshooting](https://ayersant-sys.github.io/NepInventory/articles/module1-faq.md):
+
+### Video Tutorials
+
+- [Video
+  Tutorials](https://ayersant-sys.github.io/NepInventory/articles/video-tutorials.md):
