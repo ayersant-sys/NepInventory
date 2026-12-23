@@ -60,12 +60,15 @@ home:
           Kishor Prasad Bhatta
 navbar:
   structure:
-    left: [intro, reference, methods, help, news]
+    left: [intro, tutorials, reference, methods, help, news]
     right: [search, github]
   components:
     intro:
       text: Get started
       href: articles/module1-user-guide.html
+    tutorials:
+      text: Video Tutorials
+      href: articles/video-tutorials.html
     methods:
       text: Methods & Equations
       href: articles/module1-scientific-methods.html
@@ -79,6 +82,10 @@ articles:
   - module1-user-guide
   - module1-scientific-methods
   - module1-faq
+- title: Video Tutorials
+  navbar: ~
+  contents:
+  - video-tutorials
 
 reference:
 - title: "Module 1: Forest Structure, Composition & Diversity"
