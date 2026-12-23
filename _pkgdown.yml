@@ -45,7 +45,7 @@ home:
 
           [![R-CMD-check](https://github.com/ayersant-sys/NepInventory/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/ayersant-sys/NepInventory/actions/workflows/R-CMD-check.yaml) [![pkgdown](https://github.com/ayersant-sys/NepInventory/actions/workflows/pkgdown.yaml/badge.svg)](https://github.com/ayersant-sys/NepInventory/actions/workflows/pkgdown.yaml)
 
-          [![release](https://img.shields.io/github/v/release/ayersant-sys/NepInventory?color=blue)](https://github.com/ayersant-sys/NepInventory/releases/latest) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25263663.svg)](https://doi.org/10.5281/zenodo.25263663)
+          [![release](https://img.shields.io/github/v/release/ayersant-sys/NepInventory?color=blue)](https://github.com/ayersant-sys/NepInventory/releases/latest) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25556347.svg)](https://doi.org/10.5281/zenodo.25556347)
       links:
         title: Links
         text: |

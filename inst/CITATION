@@ -14,7 +14,7 @@ citation_fields <- list(
 if (identical(as.character(meta$Version), "0.2.1")) {
   citation_fields$doi <- "10.5281/zenodo.25263664"
 } else if (identical(as.character(meta$Version), "0.2.2")) {
-  citation_fields$url <- "https://github.com/ayersant-sys/NepInventory/releases/tag/v0.2.2"
+  citation_fields$doi <- "10.5281/zenodo.25556347"
 }
 
 do.call(bibentry, citation_fields)

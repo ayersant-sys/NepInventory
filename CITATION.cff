@@ -8,6 +8,7 @@ authors:
   - family-names: Bhatta
     given-names: Kishor Prasad
 version: "0.2.2"
+doi: "10.5281/zenodo.25556347"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25263663"
