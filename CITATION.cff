@@ -7,8 +7,11 @@ authors:
     given-names: Santosh
   - family-names: Bhatta
     given-names: Kishor Prasad
-version: "0.2.1"
-doi: "10.5281/zenodo.25263664"
+version: "0.2.2"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25263663"
+    description: "Concept DOI covering all versions"
 license: MIT
 repository-code: "https://github.com/ayersant-sys/NepInventory"
 url: "https://ayersant-sys.github.io/NepInventory/"

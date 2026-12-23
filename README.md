@@ -2,7 +2,7 @@
 
 **NepInventory** is an extensible R package developed to simplify, standardize and improve the reproducibility of forest inventory analysis, with particular attention to Nepal's forestry context.
 
-**Current version: 0.2.1**
+**Current version: 0.2.2**
 
 ## Motivation behind NepInventory
 
@@ -120,14 +120,17 @@ The three datasets are synthetic examples, not fixed inventory types or limits o
 ## Documentation
 
 - [Get started](https://ayersant-sys.github.io/NepInventory/articles/module1-user-guide.html)
+- [Video Tutorials](https://ayersant-sys.github.io/NepInventory/articles/video-tutorials.html)
 - [Methods & Equations](https://ayersant-sys.github.io/NepInventory/articles/module1-scientific-methods.html)
 - [Help & Troubleshooting](https://ayersant-sys.github.io/NepInventory/articles/module1-faq.html)
 
 ## How to cite NepInventory
 
-If you use NepInventory in your research, please cite the version used in your analysis. For version 0.2.1:
+If you use NepInventory in your research, please cite the version used in your analysis. For version 0.2.2:
 
-Ayer, S., & Bhatta, K. P. (2026). *NepInventory: Tools for Forest Inventory Analysis in Nepal* (Version 0.2.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25263664
+Ayer, S., & Bhatta, K. P. (2026). *NepInventory: Tools for Forest Inventory Analysis in Nepal* (Version 0.2.2) [Computer software]. GitHub. https://github.com/ayersant-sys/NepInventory/releases/tag/v0.2.2
+
+The version-specific Zenodo DOI will be listed here after the new release has been archived.
 
 For all versions, use the [concept DOI](https://doi.org/10.5281/zenodo.25263663).
 

@@ -1,4 +1,4 @@
-# Development version
+# NepInventory 0.2.2
 
 - Replaced the short CSV example with a blank master Excel template containing all supported input fields and a separate field guide; entirely blank optional grouping columns are ignored.
 
@@ -11,6 +11,9 @@
 - Standardized the demonstration inventories as one-, two-, and three-group examples, with descriptive group names stored in a generic `group_id` column.
 - Grouped demo analyses now default to separate results by group, with optional pooled analysis, group-specific table and visual display filters, and complete Excel exports.
 - Added visual summaries for diversity, mean DBH, QMD and height, with distinct group colors.
+
+- Improved master Excel template compatibility and added regression, edge-case, GUI and export tests, with automated test coverage reporting.
+- Added a dedicated Video Tutorials page with the Module 1 GUI walkthrough.
 
 # NepInventory 0.2.1
 
